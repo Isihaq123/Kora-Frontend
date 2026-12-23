@@ -1529,6 +1529,10 @@
     }
   },
   "ui": {
+    "numberInput": {
+      "increment": "زيادة القيمة",
+      "decrement": "إنقاص القيمة"
+    },
     "select": {
       "loading": "جارٍ تحميل الخيارات…",
       "optionsLoaded": "{count, plural, =0 {لا توجد خيارات متاحة} one {خيار واحد متاح} two {خياران متاحان} few {# خيارات متاحة} many {# خيارًا متاحًا} other {# خيار متاح}}",

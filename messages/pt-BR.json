@@ -1529,6 +1529,10 @@
     }
   },
   "ui": {
+    "numberInput": {
+      "increment": "Aumentar valor",
+      "decrement": "Diminuir valor"
+    },
     "select": {
       "loading": "Carregando opções…",
       "optionsLoaded": "{count, plural, =0 {Nenhuma opção disponível} one {# opção disponível} other {# opções disponíveis}}",
