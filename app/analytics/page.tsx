@@ -2,7 +2,7 @@
 
 import { motion } from "framer-motion";
 import { useMemo, useCallback, useState } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import dynamic from "next/dynamic";
 const YieldVarianceChart = dynamic(() => import("@/components/analytics/YieldVarianceChart"), {
   ssr: false,
@@ -27,11 +27,21 @@ const YieldProjectionCalculator = dynamic(
 );
 import { BarChart3, DollarSign, TrendingUp, Shield } from "lucide-react";
 import { AnalyticsSkeleton } from "@/components/ui/skeleton";
+import {
+  AnalyticsCharts,
+  YieldVarianceChart,
+  YieldProjectionCalculator,
+} from "@/lib/lazyModules";
 import { StatCard } from "@/components/ui/stat-card";
 import { useWallet } from "@/hooks/useWallet";
 import { useFormatters } from "@/hooks/useFormatters";
 import { usePositions } from "@/hooks/usePositions";
-import { buildDigestDocument, buildDigestMailto, digestFilename } from "@/lib/portfolioDigest";
+import {
+  buildDigestDocument,
+  buildDigestMailto,
+  digestDashboardLink,
+  digestFilename,
+} from "@/lib/portfolioDigest";
 import { renderDigestPdf } from "@/lib/portfolioDigestPdf";
 import {
   useUIStore,
@@ -41,7 +51,14 @@ import {
 import { Button } from "@/components/ui/button";
 import { useTranslations } from "next-intl";
 import { PrintButton, PrintLayout } from "@/components/ui/print-layout";
-import { exportCsv, exportPdf } from "@/lib/export";
+import { exportChartPng, exportCsv, exportPdf } from "@/lib/export";
+import {
+  ANALYTICS_CHART_COLUMNS,
+  analyticsChartExportFilename,
+  getAnalyticsChartCsvRows,
+  getAnalyticsChartElementId,
+  type AnalyticsChartType,
+} from "@/lib/analyticsChartExport";
 import { VintageCohortTable } from "@/components/analytics/VintageCohortTable";
 import {
   PORTFOLIO_EXPORT_HEADERS,
@@ -52,73 +69,19 @@ import {
   resolveDateRangeBounds,
 } from "@/lib/portfolioExport";
 import { ErrorBoundary } from "@/components/ui/error-boundary";
+import { AnalyticsFilterBar } from "@/components/analytics/AnalyticsFilterBar";
 import {
-  AnalyticsFilterBar,
-  DEFAULT_FILTERS,
+  filtersFromParams,
+  filtersToParams,
   type AnalyticsFilters,
-  type RiskTierFilter,
-  type JurisdictionFilter,
-  type CategoryFilter,
-} from "@/components/analytics/AnalyticsFilterBar";
-import type { PresetRange } from "@/components/analytics/DateRangePicker";
+} from "@/lib/analyticsFilters";
+import { useCopyToClipboard } from "@/hooks/useCopyToClipboard";
 import {
   aggregatePositions,
   buildPortfolioTimeSeries,
   marketplacePathForAllocation,
   allocationToMarketplaceFilters,
 } from "@/lib/portfolioAllocation";
-
-// ── URL ↔ filter helpers ───────────────────────────────────────────────────────
-
-function filtersFromParams(params: URLSearchParams): AnalyticsFilters {
-  const dateRange = (params.get("range") as PresetRange | "custom") ?? DEFAULT_FILTERS.dateRange;
-  const fromStr = params.get("from");
-  const toStr = params.get("to");
-
-  const result: AnalyticsFilters = {
-    riskTier: (params.get("risk") as RiskTierFilter) ?? DEFAULT_FILTERS.riskTier,
-    jurisdiction:
-      (params.get("jurisdiction") as JurisdictionFilter) ?? DEFAULT_FILTERS.jurisdiction,
-    category: (params.get("category") as CategoryFilter) ?? DEFAULT_FILTERS.category,
-    dateRange,
-  };
-
-  if (dateRange === "custom" && fromStr && toStr) {
-    const from = new Date(fromStr);
-    const to = new Date(toStr);
-    if (!isNaN(from.getTime()) && !isNaN(to.getTime()) && from <= to) {
-      result.customDateRange = { from, to };
-    } else {
-      // Invalid custom range — fall back to default
-      result.dateRange = DEFAULT_FILTERS.dateRange;
-    }
-  }
-
-  return result;
-}
-
-function filtersToParams(filters: AnalyticsFilters): URLSearchParams {
-  const p = new URLSearchParams();
-  if (filters.riskTier !== "all") p.set("risk", filters.riskTier);
-  if (filters.jurisdiction !== "all") p.set("jurisdiction", filters.jurisdiction);
-  if (filters.category !== "all") p.set("category", filters.category);
-  if (filters.dateRange !== DEFAULT_FILTERS.dateRange) p.set("range", filters.dateRange);
-  if (
-    filters.dateRange === "custom" &&
-    filters.customDateRange?.from &&
-    filters.customDateRange?.to
-  ) {
-    const from = filters.customDateRange.from;
-    const to = filters.customDateRange.to;
-    if (from > to) {
-      // Invalid range — don't persist
-      return p;
-    }
-    p.set("from", from.toISOString().split("T")[0]);
-    p.set("to", to.toISOString().split("T")[0]);
-  }
-  return p;
-}
 
 // ── Page ──────────────────────────────────────────────────────────────────────
 
@@ -129,22 +92,33 @@ function PortfolioAnalyticsInner() {
   const t = useTranslations("analytics");
   const tCommon = useTranslations("common");
   const router = useRouter();
+  const pathname = usePathname();
   const searchParams = useSearchParams();
+  const { copy, copied, error: copyError } = useCopyToClipboard();
 
   // Single positionsQuery — refetch every 30 s while tab is visible
   const positionsQuery = usePositions(address ?? undefined, { refetchInterval: 30_000 });
 
-  const { formatCurrency, formatPercentage } = useFormatters();
+  const { formatCurrency, formatPercentage, formatNumber } = useFormatters();
   const filters = useMemo(() => filtersFromParams(searchParams), [searchParams]);
 
   const handleFiltersChange = useCallback(
     (next: AnalyticsFilters) => {
-      const params = filtersToParams(next);
+      const params = filtersToParams(next, searchParams);
       const qs = params.toString();
       router.replace(qs ? `?${qs}` : "?", { scroll: false });
     },
-    [router]
+    [router, searchParams]
   );
+
+  // Issue #1178: expose a canonical, shareable URL for the current cohort.
+  // Unrelated params (UTMs, etc.) are preserved by filtersToParams.
+  const handleCopyLink = useCallback(async () => {
+    const params = filtersToParams(filters, searchParams);
+    const qs = params.toString();
+    const url = `${window.location.origin}${pathname}${qs ? `?${qs}` : ""}`;
+    await copy(url);
+  }, [copy, filters, pathname, searchParams]);
 
   const handleRiskSegmentClick = useCallback(
     (riskTier: string) => {
@@ -169,6 +143,7 @@ function PortfolioAnalyticsInner() {
 
   // ── PDF digest (#602) ─────────────────────────────────────────────────────
   const [isGeneratingDigest, setIsGeneratingDigest] = useState(false);
+  const [chartExportError, setChartExportError] = useState<string | null>(null);
 
   // Composed from the *unfiltered* list plus the active filters:
   // `buildDigestDocument` re-applies them, so the digest provably reflects
@@ -199,8 +174,11 @@ function PortfolioAnalyticsInner() {
   // Issue #710: mailto share for advisors/forwarding — summary stats only,
   // no position-level rows (see buildDigestMailto's doc comment for why).
   const handleShareDigest = useCallback(() => {
-    window.location.href = buildDigestMailto(buildDigest(), (value) =>
-      formatCurrency(value, "USDC")
+    window.location.href = buildDigestMailto(
+      buildDigest(),
+      (value) => formatCurrency(value, "USDC"),
+      "",
+      digestDashboardLink(window.location.origin)
     );
   }, [buildDigest, formatCurrency]);
 
@@ -261,31 +239,31 @@ function PortfolioAnalyticsInner() {
 
   const stats = [
     {
-      label: "Portfolio Value",
+      label: t("stats.totalDeployed"),
       value: formatCurrency(totalInvested, "USDC", true),
-      change: `${filteredPositions.length} ${filteredPositions.length === 1 ? "position" : "positions"}`,
+      change: t("stats.positionsCount", { count: filteredPositions.length }),
       changePositive: true,
       icon: <DollarSign className="h-4 w-4" />,
     },
     {
-      label: "Expected Yield",
+      label: t("stats.totalYield"),
       value: formatCurrency(totalYield, "USDC", true),
       change:
         totalInvested > 0
-          ? `${formatPercentage((totalYield / totalInvested) * 100, 1)} return`
-          : "0.0% return",
+          ? t("stats.return", { percent: formatPercentage((totalYield / totalInvested) * 100, 1) })
+          : t("stats.return", { percent: formatPercentage(0, 1) }),
       changePositive: true,
       icon: <TrendingUp className="h-4 w-4" />,
     },
     {
-      label: "Active Positions",
-      value: filteredPositions.length.toString(),
+      label: t("stats.activePositions"),
+      value: formatNumber(filteredPositions.length),
       icon: <BarChart3 className="h-4 w-4" />,
     },
     {
-      label: "Avg. APR",
-      value: `${averageApr.toFixed(1)}%`,
-      change: "Across filtered positions",
+      label: t("stats.averageApr"),
+      value: formatPercentage(averageApr, 1),
+      change: t("stats.acrossFilteredPositions"),
       changePositive: true,
       icon: <Shield className="h-4 w-4" />,
     },
@@ -318,6 +296,74 @@ function PortfolioAnalyticsInner() {
     if (!hasExportData) return;
     void exportPdf("analytics-report", portfolioPdfFilename());
   }, [hasExportData]);
+
+  const analyticsChartTitle = useCallback(
+    (type: AnalyticsChartType) => {
+      switch (type) {
+        case "portfolio":
+          return t("charts.titles.portfolio");
+        case "yield":
+          return t("charts.titles.yield");
+        case "risk":
+          return t("charts.titles.risk");
+        case "monthly":
+          return t("charts.titles.monthly");
+      }
+    },
+    [t]
+  );
+
+  const handleExportChartCsv = useCallback(
+    (type: AnalyticsChartType) => {
+      const rows = getAnalyticsChartCsvRows(type, {
+        portfolio,
+        yieldData,
+        risk,
+        monthly,
+      });
+      if (rows.length === 0) return;
+      setChartExportError(null);
+      try {
+        exportCsv(
+          rows as Record<string, unknown>[],
+          analyticsChartExportFilename(type, "csv"),
+          [...ANALYTICS_CHART_COLUMNS[type]],
+          {
+            headerLabels: {
+              month: t("charts.columns.month"),
+              value: t("charts.columns.value"),
+              yield: t("charts.columns.yield"),
+              riskTier: t("charts.columns.riskTier"),
+              allocation: t("charts.columns.allocation"),
+              return: t("charts.columns.return"),
+            },
+          }
+        );
+      } catch (error) {
+        console.error("[analytics] chart CSV export failed", error);
+        setChartExportError(
+          t("charts.exportError", { chart: analyticsChartTitle(type) })
+        );
+      }
+    },
+    [portfolio, yieldData, risk, monthly, t, analyticsChartTitle]
+  );
+
+  const handleExportChartPng = useCallback(
+    async (type: AnalyticsChartType) => {
+      setChartExportError(null);
+      const ok = await exportChartPng(
+        getAnalyticsChartElementId(type),
+        analyticsChartExportFilename(type, "png")
+      );
+      if (!ok) {
+        setChartExportError(
+          t("charts.exportError", { chart: analyticsChartTitle(type) })
+        );
+      }
+    },
+    [t, analyticsChartTitle]
+  );
 
   if (!isConnected) {
     return (
@@ -352,6 +398,19 @@ function PortfolioAnalyticsInner() {
               <p className="mt-1 text-sm text-zinc-500">{t("subtitle")}</p>
             </div>
             <div className="flex items-center gap-2 print:hidden">
+              <button
+                type="button"
+                data-testid="analytics-copy-link"
+                aria-label={t("copyLink")}
+                title={t("copyLink")}
+                className="rounded-md bg-zinc-800 px-3 py-1.5 text-sm text-zinc-200 transition-colors hover:bg-zinc-700"
+                onClick={() => void handleCopyLink()}
+              >
+                {t("copyLink")}
+              </button>
+              <span role="status" aria-live="polite" className="sr-only">
+                {copied ? t("linkCopied") : copyError ? t("linkCopyFailed") : ""}
+              </span>
               <button
                 type="button"
                 disabled={!hasExportData}
@@ -424,7 +483,7 @@ function PortfolioAnalyticsInner() {
             ))}
           </div>
 
-          {/* Yield Projection Calculator */}
+          {/* Yield Projection Calculator — code-split via lib/lazyModules */}
           <div className="mb-6 print-hidden">
             <YieldProjectionCalculator defaultTier={defaultTier} />
           </div>
@@ -438,7 +497,18 @@ function PortfolioAnalyticsInner() {
             isLoading={positionsQuery.isLoading}
             onRiskSegmentClick={handleRiskSegmentClick}
             positions={filteredPositions}
+            onExportCsv={handleExportChartCsv}
+            onExportPng={handleExportChartPng}
           />
+          {chartExportError && (
+            <p
+              role="alert"
+              data-testid="analytics-chart-export-error"
+              className="mb-6 text-xs text-red-400"
+            >
+              {chartExportError}
+            </p>
+          )}
 
           {/* Issue #605: cohorts are built from the *filtered* positions, so the
               vintage view respects the same date-range and risk filters as every

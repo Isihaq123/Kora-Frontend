@@ -35,6 +35,16 @@ const MOCK_WALLET = "GABC1234567890TESTADDRESS";
 const MOCK_TOKEN  = "mock_upload_token"; // verifyUploadToken short-circuits for this
 const MOCK_CID    = "QmMockCidForTest1234567890";
 
+/** Legacy-shape invoice metadata that passes the route's metadata validation. */
+const VALID_METADATA = {
+  invoiceNumber: "INV-001",
+  issuerAddress: "GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN",
+  debtorName: "Debtor Co",
+  amount: 5000,
+  currency: "USDC",
+  dueDate: "2025-03-01",
+};
+
 /** Minimal valid PDF: starts with %PDF- magic bytes. */
 function makePdfBuffer(sizeBytes = 100): Buffer {
   const buf = Buffer.alloc(sizeBytes, 0x20); // fill with spaces
@@ -42,27 +52,36 @@ function makePdfBuffer(sizeBytes = 100): Buffer {
   return buf;
 }
 
+function makeFile(data: Buffer, name: string, type: string): File {
+  const file = new File([data], name, { type });
+  Object.defineProperty(file, "arrayBuffer", {
+    value: async () => data.buffer.slice(data.byteOffset, data.byteOffset + data.byteLength),
+  });
+  return file;
+}
+
 /** Build a CSRF-passing POST NextRequest with multipart form data. */
 function makeMultipartRequest(
   file: File | null,
   wallet: string | null,
   token = MOCK_TOKEN,
+  ip = "192.0.2.100",
 ): NextRequest {
   const csrfToken = crypto.randomUUID();
-  const form = new FormData();
-  if (file) form.append("file", file);
-  if (wallet) form.append("walletAddress", wallet);
-
-  // NextRequest will derive the correct multipart content-type + boundary
-  return new NextRequest("http://localhost/api/upload", {
+  const request = new NextRequest("http://localhost/api/upload", {
     method: "POST",
     headers: new Headers({
       cookie: `${CSRF_COOKIE}=${csrfToken}`,
       [CSRF_HEADER]: csrfToken,
       authorization: `Bearer ${token}`,
+      "content-type": "multipart/form-data; boundary=mock-boundary",
+      "x-forwarded-for": ip,
     }),
-    body: form,
   });
+  vi.spyOn(request, "formData").mockResolvedValue({
+    get: (name: string) => (name === "file" ? file : name === "walletAddress" ? wallet : null),
+  } as FormData);
+  return request;
 }
 
 /** Build a CSRF-passing POST NextRequest with JSON body. */
@@ -102,8 +121,8 @@ function makeDeleteRequest(
 function stubPinataSuccess(cid = MOCK_CID) {
   vi.stubGlobal(
     "fetch",
-    vi.fn().mockResolvedValue(
-      new Response(JSON.stringify({ IpfsHash: cid }), {
+    vi.fn().mockImplementation(
+      () => new Response(JSON.stringify({ IpfsHash: cid }), {
         status: 200,
         headers: { "content-type": "application/json" },
       }),
@@ -129,8 +148,6 @@ function stubPinataError(status = 500, errorMsg = "Pinata internal error") {
 describe("POST /api/upload", () => {
   beforeEach(() => {
     vi.resetModules();
-    // Reset the per-IP rate limit store between tests
-    (global as any).__resetIpRateLimit?.();
   });
 
   afterEach(() => {
@@ -203,6 +220,22 @@ describe("POST /api/upload", () => {
     process.env.NEXT_PUBLIC_ENABLE_MOCK_DATA = origMock;
   });
 
+  it("returns 401 for a mock token in production without calling Pinata (#1322)", async () => {
+    vi.stubEnv("NODE_ENV", "production");
+    vi.stubEnv("NEXT_PUBLIC_ENABLE_MOCK_DATA", "true");
+    const fetchMock = vi.fn();
+    vi.stubGlobal("fetch", fetchMock);
+    try {
+      const { POST } = await import("../route");
+      const res = await POST(makeJsonRequest({ walletAddress: MOCK_WALLET }, MOCK_TOKEN));
+      expect(res.status).toBe(401);
+      expect((await res.json()).error).toMatch(/Malformed token/);
+      expect(fetchMock).not.toHaveBeenCalled();
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  });
+
   // ── Pinata JWT not configured ───────────────────────────────────────────────
 
   it("returns 500 when PINATA_JWT env var is not set", async () => {
@@ -212,11 +245,12 @@ describe("POST /api/upload", () => {
 
     const { POST } = await import("../route");
     const pdfBuf = makePdfBuffer();
-    const file = new File([pdfBuf], "invoice.pdf", { type: "application/pdf" });
+    const file = makeFile(pdfBuf, "invoice.pdf", "application/pdf");
     const res = await POST(makeMultipartRequest(file, MOCK_WALLET));
     expect(res.status).toBe(500);
     const body = await res.json();
-    expect(body.error).toMatch(/pinata jwt/i);
+    expect(body.code).toBe("not_configured");
+    expect(body.error).not.toMatch(/jwt/i);
 
     process.env.PINATA_JWT = orig;
   });
@@ -236,7 +270,7 @@ describe("POST /api/upload", () => {
     stubPinataSuccess();
     const { POST } = await import("../route");
     const pdfBuf = makePdfBuffer();
-    const file = new File([pdfBuf], "invoice.pdf", { type: "application/pdf" });
+    const file = makeFile(pdfBuf, "invoice.pdf", "application/pdf");
     const res = await POST(makeMultipartRequest(file, null));
     expect(res.status).toBe(400);
     const body = await res.json();
@@ -248,7 +282,7 @@ describe("POST /api/upload", () => {
     const { POST } = await import("../route");
     // 11 MB, starts with %PDF- so magic bytes pass
     const largeBuf = makePdfBuffer(11 * 1024 * 1024);
-    const file = new File([largeBuf], "huge.pdf", { type: "application/pdf" });
+    const file = makeFile(largeBuf, "huge.pdf", "application/pdf");
     const res = await POST(makeMultipartRequest(file, MOCK_WALLET));
     expect(res.status).toBe(400);
     const body = await res.json();
@@ -259,7 +293,7 @@ describe("POST /api/upload", () => {
     stubPinataSuccess();
     const { POST } = await import("../route");
     const fakeBuf = Buffer.from("NOTPDF content here");
-    const file = new File([fakeBuf], "fake.pdf", { type: "application/pdf" });
+    const file = makeFile(fakeBuf, "fake.pdf", "application/pdf");
     const res = await POST(makeMultipartRequest(file, MOCK_WALLET));
     expect(res.status).toBe(400);
     const body = await res.json();
@@ -270,7 +304,7 @@ describe("POST /api/upload", () => {
     stubPinataSuccess(MOCK_CID);
     const { POST } = await import("../route");
     const pdfBuf = makePdfBuffer();
-    const file = new File([pdfBuf], "invoice.pdf", { type: "application/pdf" });
+    const file = makeFile(pdfBuf, "invoice.pdf", "application/pdf");
     const res = await POST(makeMultipartRequest(file, MOCK_WALLET));
     expect(res.status).toBe(200);
     const body = await res.json();
@@ -281,11 +315,12 @@ describe("POST /api/upload", () => {
     stubPinataError(500, "Internal Pinata Error");
     const { POST } = await import("../route");
     const pdfBuf = makePdfBuffer();
-    const file = new File([pdfBuf], "invoice.pdf", { type: "application/pdf" });
+    const file = makeFile(pdfBuf, "invoice.pdf", "application/pdf");
     const res = await POST(makeMultipartRequest(file, MOCK_WALLET));
     expect(res.status).toBe(502);
     const body = await res.json();
-    expect(body.error).toMatch(/pinata/i);
+    expect(body.code).toBe("upstream_error");
+    expect(body.error).not.toMatch(/pinata/i);
   });
 
   // ── VirusTotal integration ───────────────────────────────────────────────────
@@ -330,11 +365,12 @@ describe("POST /api/upload", () => {
 
     const { POST } = await import("../route");
     const pdfBuf = makePdfBuffer();
-    const file = new File([pdfBuf], "malware.pdf", { type: "application/pdf" });
+    const file = makeFile(pdfBuf, "malware.pdf", "application/pdf");
     const res = await POST(makeMultipartRequest(file, MOCK_WALLET));
     expect(res.status).toBe(400);
     const body = await res.json();
-    expect(body.error).toMatch(/virus scan/i);
+    expect(body.code).toBe("scan_failed");
+    expect(body.error).toMatch(/security scan/i);
 
     delete process.env.VIRUSTOTAL_API_KEY;
   });
@@ -346,7 +382,7 @@ describe("POST /api/upload", () => {
 
     const { POST } = await import("../route");
     const pdfBuf = makePdfBuffer();
-    const file = new File([pdfBuf], "invoice.pdf", { type: "application/pdf" });
+    const file = makeFile(pdfBuf, "invoice.pdf", "application/pdf");
     const res = await POST(makeMultipartRequest(file, MOCK_WALLET));
     expect(res.status).toBe(200);
     const body = await res.json();
@@ -361,7 +397,7 @@ describe("POST /api/upload", () => {
     const res = await POST(
       makeJsonRequest({
         walletAddress: MOCK_WALLET,
-        metadata: { invoiceNumber: "INV-001", amount: 5000 },
+        metadata: VALID_METADATA,
         name: "invoice-meta",
       }),
     );
@@ -396,7 +432,7 @@ describe("POST /api/upload", () => {
     const res = await POST(
       makeJsonRequest({
         walletAddress: MOCK_WALLET,
-        metadata: { invoiceNumber: "INV-002" },
+        metadata: VALID_METADATA,
       }),
     );
     expect(res.status).toBe(502);
@@ -425,6 +461,36 @@ describe("POST /api/upload", () => {
 
   // ── Per-wallet rate limiting ────────────────────────────────────────────────
 
+  it("sweeps expired wallet keys on the next wallet rate-limit check", async () => {
+    const originalPinataJwt = process.env.PINATA_JWT;
+    process.env.PINATA_JWT = "mock-jwt";
+    vi.resetModules();
+    const { POST } = await import("../route");
+    POST.__resetUploadRateLimits();
+
+    let now = 1_000_000;
+    const nowSpy = vi.spyOn(Date, "now").mockImplementation(() => now);
+    stubPinataSuccess(MOCK_CID);
+
+    try {
+      const first = await POST(
+        makeJsonRequest({ walletAddress: MOCK_WALLET, metadata: { id: "first" } }),
+      );
+      expect(first.status).toBe(200);
+      expect(POST.__getUploadRateLimitStoreSizes().wallet).toBe(1);
+
+      now += 60 * 60 * 1000 + 1;
+      const second = await POST(
+        makeJsonRequest({ walletAddress: `${MOCK_WALLET}2`, metadata: { id: "second" } }),
+      );
+      expect(second.status).toBe(200);
+      expect(POST.__getUploadRateLimitStoreSizes().wallet).toBe(1);
+    } finally {
+      nowSpy.mockRestore();
+      process.env.PINATA_JWT = originalPinataJwt ?? "";
+    }
+  });
+
   it("returns 429 after exceeding per-wallet upload limit (10/hour)", async () => {
     stubPinataSuccess(MOCK_CID);
     const { POST } = await import("../route");
@@ -432,14 +498,14 @@ describe("POST /api/upload", () => {
     // Send 10 successful requests to exhaust the per-wallet limit
     const pdfBuf = makePdfBuffer();
     for (let i = 0; i < 10; i++) {
-      const file = new File([pdfBuf], `invoice-${i}.pdf`, { type: "application/pdf" });
-      const res = await POST(makeMultipartRequest(file, MOCK_WALLET));
+      const file = makeFile(pdfBuf, `invoice-${i}.pdf`, "application/pdf");
+      const res = await POST(makeMultipartRequest(file, MOCK_WALLET, MOCK_TOKEN, `192.0.2.${i + 1}`));
       expect(res.status).toBe(200);
     }
 
     // 11th request must be rate-limited
-    const file11 = new File([pdfBuf], "invoice-11.pdf", { type: "application/pdf" });
-    const limited = await POST(makeMultipartRequest(file11, MOCK_WALLET));
+    const file11 = makeFile(pdfBuf, "invoice-11.pdf", "application/pdf");
+    const limited = await POST(makeMultipartRequest(file11, MOCK_WALLET, MOCK_TOKEN, "192.0.2.20"));
     expect(limited.status).toBe(429);
     const body = await limited.json();
     expect(body.error).toMatch(/rate limit/i);
@@ -450,14 +516,13 @@ describe("POST /api/upload", () => {
   it("returns 429 with Retry-After header after 10 requests from same IP in 1 min", async () => {
     stubPinataSuccess(MOCK_CID);
     vi.resetModules();
-    (global as any).__resetIpRateLimit?.();
-
     const { POST } = await import("../route");
+    POST.__resetUploadRateLimits();
 
     // Send 10 requests with the same forwarded IP but different wallets
     const pdfBuf = makePdfBuffer();
     for (let i = 0; i < 10; i++) {
-      const file = new File([pdfBuf], `f${i}.pdf`, { type: "application/pdf" });
+      const file = makeFile(pdfBuf, `f${i}.pdf`, "application/pdf");
       const csrfToken = crypto.randomUUID();
       const req = new NextRequest("http://localhost/api/upload", {
         method: "POST",
@@ -479,7 +544,7 @@ describe("POST /api/upload", () => {
     }
 
     // 11th from same IP must be blocked
-    const file11 = new File([pdfBuf], "f11.pdf", { type: "application/pdf" });
+    const file11 = makeFile(pdfBuf, "f11.pdf", "application/pdf");
     const csrfToken = crypto.randomUUID();
     const req11 = new NextRequest("http://localhost/api/upload", {
       method: "POST",
@@ -535,11 +600,22 @@ describe("DELETE /api/upload", () => {
   });
 
   it("unpins the CID and returns ok:true when valid", async () => {
-    vi.stubGlobal(
-      "fetch",
-      vi.fn().mockResolvedValue(new Response(null, { status: 200 })),
+    stubPinataSuccess(MOCK_CID);
+    const { POST, DELETE } = await import("../route");
+    // Pin first so the CID is recorded as owned by the token's wallet.
+    await POST(
+      makeJsonRequest({
+        walletAddress: MOCK_WALLET,
+        metadata: {
+          invoiceNumber: "INV-001",
+          issuerAddress: "GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN",
+          debtorName: "Debtor Co",
+          amount: 5000,
+          currency: "USDC",
+          dueDate: "2025-03-01",
+        },
+      }),
     );
-    const { DELETE } = await import("../route");
     const res = await DELETE(makeDeleteRequest({ cid: MOCK_CID }));
     expect(res.status).toBe(200);
     const body = await res.json();
@@ -547,17 +623,16 @@ describe("DELETE /api/upload", () => {
     expect(body.cid).toBe(MOCK_CID);
   });
 
-  it("still returns ok:true when PINATA_JWT is unset (no-op unpin)", async () => {
+  it("fails closed with 403 for a CID this instance never pinned, even when PINATA_JWT is unset", async () => {
     const orig = process.env.PINATA_JWT;
     process.env.PINATA_JWT = "";
     vi.resetModules();
 
     const { DELETE } = await import("../route");
     const res = await DELETE(makeDeleteRequest({ cid: MOCK_CID }));
-    // Route skips fetch when no JWT; returns 200 regardless
-    expect(res.status).toBe(200);
+    expect(res.status).toBe(403);
     const body = await res.json();
-    expect(body.ok).toBe(true);
+    expect(body.code).toBe("not_owner");
 
     process.env.PINATA_JWT = orig;
   });

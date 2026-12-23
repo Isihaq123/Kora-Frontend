@@ -1,4 +1,6 @@
+import { resolveClientIp } from "@/lib/clientIp";
 import { NextRequest, NextResponse } from "next/server";
+import { Buffer } from "node:buffer";
 import { logger } from "@/lib/logger";
 import { verifyCsrf } from "@/lib/csrf";
 import { sanitizeInput } from "@/lib/security";
@@ -24,6 +26,74 @@ const MAX_CONTEXT_FIELD_LENGTH = 2048;
 
 const ALLOWED_KEYS = new Set(["type", "title", "description", "screenshot", "context"]);
 const CONTEXT_KEYS = new Set(["url", "walletAddress", "userAgent", "timestamp"]);
+
+// ── Rate limiting (Issue #1265) ─────────────────────────────────────────────
+// Lightweight in-memory limiter keyed by wallet address (when present) or IP.
+// Defaults: 5 submissions per 10 minutes. Override via env if needed.
+const DEFAULT_RATE_LIMIT_MAX = 5;
+const DEFAULT_RATE_LIMIT_WINDOW_MS = 10 * 60 * 1000;
+
+function readPositiveIntegerEnv(name: string, defaultValue: number): number {
+  const raw = process.env[name];
+  if (raw === undefined) return defaultValue;
+
+  const value = raw.trim();
+  const parsed = Number(value);
+  if (!/^\d+$/.test(value) || !Number.isSafeInteger(parsed) || parsed <= 0) {
+    logger.warn("Invalid feedback rate-limit configuration; using default", {
+      variable: name,
+      defaultValue,
+    });
+    return defaultValue;
+  }
+  return parsed;
+}
+
+const RATE_LIMIT_MAX = readPositiveIntegerEnv("FEEDBACK_RATE_LIMIT_MAX", DEFAULT_RATE_LIMIT_MAX);
+const RATE_LIMIT_WINDOW_MS = readPositiveIntegerEnv(
+  "FEEDBACK_RATE_LIMIT_WINDOW_MS",
+  DEFAULT_RATE_LIMIT_WINDOW_MS
+);
+
+interface RateLimitEntry {
+  count: number;
+  resetAt: number;
+}
+
+const rateLimitStore = new Map<string, RateLimitEntry>();
+
+function getClientKey(req: NextRequest, walletAddress?: string | null): string {
+  if (walletAddress) return `wallet:${walletAddress.toLowerCase()}`;
+  return `ip:${resolveClientIp(req.headers)}`;
+}
+
+/**
+ * Returns the number of seconds to wait if the key is over the limit,
+ * otherwise records the hit and returns 0.
+ */
+function checkRateLimit(key: string): number {
+  const now = Date.now();
+  const entry = rateLimitStore.get(key);
+
+  if (!entry || entry.resetAt <= now) {
+    rateLimitStore.set(key, { count: 1, resetAt: now + RATE_LIMIT_WINDOW_MS });
+    return 0;
+  }
+
+  if (entry.count >= RATE_LIMIT_MAX) {
+    return Math.max(1, Math.ceil((entry.resetAt - now) / 1000));
+  }
+
+  entry.count += 1;
+  return 0;
+}
+
+function rateLimitedResponse(requestId: string, retryAfterSeconds: number): NextResponse {
+  return NextResponse.json(
+    { error: "Too many feedback submissions. Please try again later.", requestId, retryAfterSeconds },
+    { status: 429, headers: { "Retry-After": String(retryAfterSeconds) } }
+  );
+}
 
 /**
  * Like sanitizeInput, but keeps line breaks and tabs so multi-line
@@ -143,23 +213,70 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
       );
     }
 
+    // ── Rate limiting (Issue #1265) ──────────────────────────────────────────
+    const clientKey = getClientKey(req, body.context?.walletAddress);
+    const retryAfterSeconds = checkRateLimit(clientKey);
+    if (retryAfterSeconds > 0) {
+      logger.warn("Feedback rate limit exceeded", {
+        requestId,
+        route: "/api/feedback",
+        retryAfterSeconds,
+      });
+      return rateLimitedResponse(requestId, retryAfterSeconds);
+    }
+
     // ── Screenshot validation (Issue #959) ────────────────────────────────
     const MAX_SCREENSHOT_BYTES = 2 * 1024 * 1024; // 2 MiB
     const ALLOWED_SCREENSHOT_MIME = ["image/png", "image/jpeg", "image/webp"];
     if (body.screenshot) {
-      const mimeMatch = body.screenshot.match(/^data:([^/]+\/[^;]+);/);
-      const mime = mimeMatch?.[1];
+      const dataUrlMatch = body.screenshot.match(/^data:([^;,]+);base64,([\s\S]*)$/);
+      const mime = dataUrlMatch?.[1];
       if (!mime || !ALLOWED_SCREENSHOT_MIME.includes(mime)) {
         return NextResponse.json(
           { error: "Screenshot must be a PNG, JPEG or WEBP image", requestId },
           { status: 400 }
         );
       }
-      const base64 = body.screenshot.split(",")[1] ?? "";
-      const approxBytes = Math.floor((base64.length * 3) / 4);
-      if (approxBytes > MAX_SCREENSHOT_BYTES) {
+      const base64 = dataUrlMatch[2];
+      if (base64.length > Math.ceil(MAX_SCREENSHOT_BYTES / 3) * 4) {
         return NextResponse.json(
           { error: "Screenshot exceeds the 2 MiB size limit", requestId },
+          { status: 400 }
+        );
+      }
+      const isBase64 = /^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/.test(base64);
+      if (!isBase64) {
+        return NextResponse.json(
+          { error: "Screenshot contains invalid base64 data", requestId },
+          { status: 400 }
+        );
+      }
+
+      const imageBytes = Buffer.from(base64, "base64");
+      if (imageBytes.toString("base64") !== base64) {
+        return NextResponse.json(
+          { error: "Screenshot contains invalid base64 data", requestId },
+          { status: 400 }
+        );
+      }
+      if (imageBytes.length > MAX_SCREENSHOT_BYTES) {
+        return NextResponse.json(
+          { error: "Screenshot exceeds the 2 MiB size limit", requestId },
+          { status: 400 }
+        );
+      }
+
+      const hasMatchingMagicBytes =
+        (mime === "image/png" &&
+          imageBytes.subarray(0, 8).equals(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]))) ||
+        (mime === "image/jpeg" &&
+          imageBytes.subarray(0, 3).equals(Buffer.from([0xff, 0xd8, 0xff]))) ||
+        (mime === "image/webp" &&
+          imageBytes.toString("ascii", 0, 4) === "RIFF" &&
+          imageBytes.toString("ascii", 8, 12) === "WEBP");
+      if (!hasMatchingMagicBytes) {
+        return NextResponse.json(
+          { error: "Screenshot data does not match its declared image type", requestId },
           { status: 400 }
         );
       }
@@ -220,8 +337,20 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
 
       if (!ghRes.ok) {
         const err = await ghRes.text();
-        logger.error("GitHub Issues API error", { requestId, route: "/api/feedback", error: err });
-        // Don't fail the user request — log and continue
+        logger.error("GitHub Issues API error", {
+          requestId,
+          route: "/api/feedback",
+          status: ghRes.status,
+          error: err,
+        });
+        // Surface upstream rate limiting so the client can back off gracefully.
+        if (ghRes.status === 429) {
+          const retryAfterHeader = Number(ghRes.headers.get("retry-after"));
+          const upstreamRetry =
+            Number.isFinite(retryAfterHeader) && retryAfterHeader > 0 ? retryAfterHeader : 60;
+          return rateLimitedResponse(requestId, upstreamRetry);
+        }
+        // Other upstream failures: don't fail the user request — log and continue
       } else {
         const issue = await ghRes.json();
         logger.info("GitHub issue created", { requestId, route: "/api/feedback", issueUrl: issue.html_url });
@@ -232,5 +361,11 @@ export async function POST(req: NextRequest): Promise<NextResponse> {
   } catch (err) {
     logger.error("Feedback submission error", { requestId, route: "/api/feedback", error: err });
     return NextResponse.json({ error: "Server error", requestId }, { status: 500 });
+  }
+}
+
+export namespace POST {
+  export function __resetFeedbackRateLimit(): void {
+    rateLimitStore.clear();
   }
 }

@@ -1,4 +1,24 @@
 {
+  "metadata": {
+    "investorDashboard": {
+      "title": "لوحة المستثمر",
+      "description": "تابع مراكزك وعائدك وأداء محفظتك على Kora Protocol.",
+      "ogDescription": "راقب استثماراتك وعائدك ونشاط السداد في Kora Protocol.",
+      "ogImageAlt": "لوحة المستثمر في Kora Protocol"
+    },
+    "smeDashboard": {
+      "title": "لوحة المنشآت الصغيرة والمتوسطة",
+      "description": "أدر فواتيرك وتمويلك ومدفوعاتك على Kora Protocol.",
+      "ogDescription": "تابع تمويل الفواتير والمدفوعات من لوحة منشأتك على Kora Protocol.",
+      "ogImageAlt": "لوحة المنشآت الصغيرة والمتوسطة في Kora Protocol"
+    },
+    "settings": {
+      "title": "الإعدادات",
+      "description": "أدر إشعاراتك وحدودك وتفضيلاتك في Kora Protocol.",
+      "ogDescription": "اضبط الإشعارات وحدود التركيز والتفضيلات في Kora Protocol.",
+      "ogImageAlt": "إعدادات Kora Protocol"
+    }
+  },
   "nav": {
     "marketplace": "السوق",
     "invest": "استثمر",
@@ -44,17 +64,67 @@
     "termsLink": "شروط الخدمة",
     "connectGuardTitle": "ربط محفظتك للمتابعة",
     "connectGuardDesc": "تتطلب هذه الصفحة محفظة مربوطة.",
+    "insufficientUsdcTitle": "رصيد USDC غير كافٍ للتمويل",
+    "insufficientUsdcDesc": "تحتاج إلى {shortfall} USDC إضافية لتمويل هذا المبلغ. رصيدك {balance}.",
+    "insufficientUsdcEmpty": "لا تحتوي محفظتك على USDC بعد. أضف USDC لبدء تمويل الفواتير.",
+    "insufficientUsdcCta": "احصل على USDC",
+    "insufficientUsdcBridge": "انقل USDC إلى Stellar",
     "sessionExpiredTitle": "جلسة المحفظة غير نشطة",
     "sessionExpiredDesc": "افتح ملحق المحفظة أو أعد الاتصال للمتابعة.",
     "reconnect": "إعادة ربط المحفظة",
     "reconnecting": "جارٍ إعادة الربط...",
     "restoringSession": "جارٍ استعادة جلسة المحفظة...",
     "balanceLoadFailed": "تعذر تحميل الأرصدة",
+    "unfundedAccountTitle": "فعّل حساب Stellar الخاص بك",
+    "unfundedAccountDescription": "لا يحتوي هذا الحساب على XLM بعد. موّله لتفعيله وتحميل الأرصدة.",
+    "fundWithXlm": "تمويل الحساب بـ XLM عبر Friendbot",
     "walletConnected": "تم الاتصال بالمحفظة",
     "redirecting": "جارٍ توجيهك إلى لوحة التحكم…",
     "mobileApp": "تطبيق الجوال",
     "openInApp": "افتح في التطبيق",
-    "deepLinkWaiting": "في انتظار فتح تطبيق المحفظة…"
+    "deepLinkWaiting": "في انتظار فتح تطبيق المحفظة…",
+    "networkMismatch": "متصل بـ {current} لكن التطبيق يتطلب {expected}{passphrase}. غيّر شبكة محفظتك للمتابعة.",
+    "passphraseMismatch": " (عدم تطابق العبارة السرية)",
+    "watchOnly": "للمشاهدة فقط",
+    "exitWatchMode": "الخروج من وضع المشاهدة",
+    "switchAccount": "تبديل الحساب",
+    "accountSettings": {
+      "title": "إعدادات الحساب",
+      "description": "اضبط الإشعارات وتحقق من حدود هويتك.",
+      "notifications": "الإشعارات",
+      "identityVerification": "التحقق من الهوية (KYC)"
+    },
+    "kyc": {
+      "status": "حالة KYC",
+      "verified": "تم التحقق",
+      "pending": "قيد المراجعة",
+      "rejected": "مرفوض",
+      "unverified": "غير متحقق منه",
+      "unlimited": "غير محدود",
+      "limit": "الحد: 10,000 دولار",
+      "noneDescription": "تحقق من هويتك لزيادة قدرة التمويل فوق 10,000 USDC وفتح إمكانات التداول الثانوية.",
+      "pendingDescription": "تم إرسال مستنداتك إلى Synaps وهي قيد المراجعة. تكتمل العملية عادةً خلال 5 دقائق.",
+      "rejectedDescription": "تم رفض طلب التحقق. يرجى إعادة إرسال مستندات التحقق.",
+      "verifiedDescription": "تم التحقق من هويتك بالكامل! لديك حدود تمويل غير محدودة وأسواق ثانوية عالمية.",
+      "resubmit": "إعادة إرسال المستندات",
+      "verify": "التحقق عبر Synaps"
+    },
+    "trustline": {
+      "eurc": {
+        "cta": "إضافة خط ثقة EURC",
+        "adding": "جارٍ إضافة EURC…",
+        "loading": "جارٍ إضافة خط ثقة EURC…",
+        "success": "تمت إضافة خط ثقة EURC بنجاح",
+        "error": "فشل إضافة خط ثقة EURC"
+      },
+      "usdc": {
+        "cta": "إضافة خط ثقة USDC",
+        "adding": "جارٍ إضافة USDC…",
+        "loading": "جارٍ إضافة خط ثقة USDC…",
+        "success": "تمت إضافة خط ثقة USDC — سيتم تحديث الرصيد قريباً",
+        "error": "فشل إضافة خط ثقة USDC"
+      }
+    }
   },
   "transaction": {
     "building": "جارٍ بناء المعاملة…",
@@ -64,6 +134,8 @@
     "polling": "في انتظار التأكيد…",
     "confirmed": "تم تأكيد المعاملة!",
     "failed": "فشلت المعاملة",
+    "signatureInterrupted": "تم مقاطعة توقيع المحفظة",
+    "signatureInterruptedHint": "لم يتم توقيع أو إرسال أي شيء. أعد المحاولة لتوقيع نفس المعاملة مرة أخرى.",
     "retry": "إعادة المحاولة",
     "dismiss": "تجاهل",
     "cancelSigningSafely": "إلغاء التوقيع بأمان",
@@ -124,11 +196,26 @@
     }
   },
   "marketplace": {
+    "presetImport": {
+      "tooLarge": "حجم الاستيراد أكبر من {max} كيبيبايت. اختر ملفًا أصغر أو الصق نصًا أقل.",
+      "empty": "لا يوجد ما يمكن استيراده. اختر ملفًا أو الصق JSON للإعدادات المسبقة المصدَّرة.",
+      "unreadable": "تعذّرت قراءة الملف. حاول اختياره مرة أخرى."
+    },
     "title": "سوق الفواتير",
     "subtitle": "جارٍ اكتشاف الصفقات...",
     "showing": "عرض {count} فاتورة مدرجة",
+    "indexerWatermark": {
+      "fresh": "تمت مزامنة المفهرس {time}",
+      "stale": "بيانات المفهرس قديمة — آخر مزامنة {time}"
+    },
+    "indexer": {
+      "synced": "تمت الفهرسة {time} · دفتر {ledger}",
+      "stale": "قد يكون التوفر قديمًا — آخر فهرسة {time}"
+    },
     "shareFilters": "مشاركة الفلاتر",
     "shareFiltersCopied": "تم نسخ رابط الفلتر إلى الحافظة",
+    "exportCsv": "تصدير CSV",
+    "exportCsvAria": "تصدير نتائج السوق النشطة إلى CSV",
     "searchPlaceholder": "ابحث بالمدين أو رقم الفاتورة أو الجهة القضائية…",
     "clearSearch": "مسح البحث",
     "filters": "الفلاتر",
@@ -138,6 +225,14 @@
     "active": "{count} نشط",
     "resetFilters": "إعادة تعيين كل الفلاتر",
     "activeOnly": "النشطة فقط",
+    "activeFilters": "التصفيات النشطة",
+    "filterRemoved": "تمت إزالة التصفيّة \"{label}\"",
+    "activeFilterRiskTier": "المخاطر: {tier}",
+    "activeFilterAprRange": "APR: {min}%–{max}%",
+    "removeFilterAria": "إزالة التصفية: {label}",
+    "clearAllFiltersAria": "مسح جميع التصفيات النشطة",
+    "allFiltersCleared": "تم مسح جميع التصفيات",
+    "activeFiltersKeyboardHint": "استخدم مفاتيح الأسهم للتنقل بين التصفيات النشطة. اضغط Delete أو Backspace لإزالة التصفية المحددة.",
     "activeOnlyDesc": "إخفاء الفواتير الممولة بالكامل أو المتعثرة",
     "showExpired": "إظهار منتهية الصلاحية",
     "showExpiredDesc": "إدراج العروض التي مرت تاريخ صلاحيتها",
@@ -150,6 +245,8 @@
     "noResults": "لا توجد فواتير تطابق الفلاتر",
     "noResultsDesc": "لم نعثر على إدراجات نشطة تطابق تحديدك الحالي. جرب إعادة تعيين الفلاتر لاستكشاف فرص أخرى.",
     "clearAllFilters": "مسح كل الفلاتر",
+    "offlineEmptyTitle": "لا توجد فواتير مخزنة متاحة دون اتصال",
+    "offlineEmptyDesc": "اتصل بالإنترنت لتحميل السوق. ستظهر القوائم المخزنة هنا عند انقطاع الاتصال بعد زيارة سابقة.",
     "recovery": {
       "clearRiskTiers": "مسح مستويات المخاطر",
       "widenApr": "توسيع نطاق APR",
@@ -159,10 +256,13 @@
     },
     "loadingMore": "جارٍ التحميل…",
     "allLoaded": "تم تحميل كل الفواتير",
+    "newInvoicesAnnouncement": "{count, plural, one {تم تحميل فاتورة جديدة (#)} other {تم تحميل # فاتورة جديدة}} — الإجمالي {total}",
+    "allLoadedAnnouncement": "تم تحميل كل الفواتير — نهاية القائمة",
     "backToTop": "↑ للأعلى",
     "recent": "الأحدث",
     "clear": "مسح",
     "sort": {
+      "ariaLabel": "ترتيب الفواتير",
       "aprDesc": "APR: الأعلى إلى الأدنى",
       "aprAsc": "APR: الأدنى إلى الأعلى",
       "amountDesc": "المبلغ: الأعلى إلى الأدنى",
@@ -170,6 +270,18 @@
       "dueSoonest": "تاريخ الاستحقاق: الأقرب",
       "dueLatest": "تاريخ الاستحقاق: الأبعد",
       "newest": "الأحدث إدراجًا"
+    },
+    "jurisdictionLabels": {
+      "US": "الولايات المتحدة",
+      "EU": "الاتحاد الأوروبي",
+      "UK": "المملكة المتحدة",
+      "NG": "نيجيريا",
+      "KE": "كينيا",
+      "GH": "غانا",
+      "ZA": "جنوب أفريقيا",
+      "OTHER": "أخرى",
+      "IN": "الهند",
+      "BR": "البرازيل"
     },
     "categoryLabels": {
       "manufacturing": "التصنيع",
@@ -214,6 +326,7 @@
       "marketplaceSource": "Marketplace"
     },
     "comparison": {
+      "selectionHint": "تحديد المقارنة: تم تحديد {count}. استخدم الأسهم للتنقل والمسافة للتبديل وShift مع الأسهم لتحديد نطاق.",
       "barAriaLabel": "شريط مقارنة الفواتير",
       "compare": "مقارنة",
       "loading": "جارٍ التحميل {id}…",
@@ -230,6 +343,10 @@
       "closeAriaLabel": "إغلاق قائمة المراقبة",
       "title": "قائمة المراقبة",
       "watchedCount": "{count, plural, zero {# فاتورة مُتابعة} one {فاتورة مُتابعة واحدة} two {فاتورتان مُتابعتان} few {# فواتير مُتابعة} many {# فاتورة مُتابعة} other {# فاتورة مُتابعة}}",
+      "capacityLabel": "تم استخدام {count} من {max} أماكن في قائمة المراقبة",
+      "limitReachedTitle": "تم الوصول إلى حد قائمة المراقبة",
+      "limitReached": "يمكنك متابعة حتى {max} فاتورة. أزل واحدة لإضافة أخرى، أو قم بترقية خطتك لزيادة سعة قائمة المراقبة.",
+      "upgradeHint": "قم بترقية خطتك لفتح المزيد من أماكن قائمة المراقبة وتنبيهات ذات أولوية.",
       "emptyState": "ميّز فاتورة بنجمة لتتبعها هنا.",
       "raised": "تم جمعها",
       "unstar": "إلغاء تمييز {invoiceNumber} بنجمة",
@@ -237,13 +354,33 @@
       "fundingProgress": "تقدم التمويل",
       "statusChanges": "تغييرات الحالة",
       "aprChanges": "تغييرات العائد السنوي",
-      "alertsPaused": "التنبيهات متوقفة مؤقتًا."
+      "alertsPaused": "التنبيهات متوقفة مؤقتًا.",
+      "alerts": {
+        "statusChanged": "تغيرت حالة {invoiceNumber} إلى {status}.",
+        "fundingProgress": "وصل تمويل {invoiceNumber} إلى {percent}.",
+        "aprChanged": "تغير معدل العائد السنوي لـ {invoiceNumber} إلى {apr}.",
+        "statuses": { "draft": "مسودة", "pending_mint": "السك قيد الانتظار", "listed": "مدرجة", "partially_funded": "مموّلة جزئيًا", "active": "نشطة", "fully_funded": "مموّلة بالكامل", "repaid": "مسددة", "defaulted": "متعثر عليها", "cancelled": "ملغاة" }
+      }
     },
     "searchAria": "البحث في السوق",
     "loadMoreFailed": "تعذر تحميل المزيد من الفواتير.",
     "retryLoading": "إعادة محاولة التحميل"
   },
   "invoiceDetail": {
+    "yieldCalculator": {
+      "title": "توقع العائد",
+      "expectedReturn": "العائد المتوقع",
+      "annualisedYield": "العائد السنوي",
+      "breakEvenDate": "تاريخ التعادل",
+      "netYield": "صافي العائد",
+      "approxUsd": "القيمة التقريبية بالدولار الأمريكي",
+      "invalidData": "توقع العائد غير متاح — بيانات التمويل غير صالحة.",
+      "capReached": "المبلغ يتجاوز السقف المتبقي للتمويل. قلّل استثمارك لعرض توقع صالح.",
+      "zeroApr": "نسبة APR صفر — لن يحقق هذا الاستثمار أي عائد.",
+      "noYield": "لن يتحقق أي عائد بهذه الشروط.",
+      "priceUnavailable": "تقدير الدولار غير متاح — سعر الأوراكل مفقود.",
+      "a11yLabel": "توقع عائد استثمارك"
+    },
     "backToMarketplace": "العودة إلى السوق",
     "financingTerms": "شروط التمويل",
     "fundingProgress": "تقدم التمويل",
@@ -253,6 +390,11 @@
     "maturity": "تاريخ الاستحقاق",
     "connectToInvest": "ربط محفظة Stellar الخاصة بك لعرض العوائد وبدء الاستثمار.",
     "connectWalletToInvest": "ربط المحفظة للاستثمار",
+    "insufficientUsdc": {
+      "title": "رصيد USDC غير كافٍ",
+      "description": "تحتوي محفظتك على {available} USDC، لكن هذا الاستثمار يتطلب {required}. احصل على USDC ثم حدّث رصيدك للمتابعة.",
+      "acquire": "الحصول على USDC"
+    },
     "selfFundBlocked": "التمويل الذاتي محظور",
     "selfFundDesc": "لا يمكنك تمويل فاتورتك الخاصة. تحظر قواعد الضمان لعزل الفاكتورينج على مالكي الفواتير المشاركة كمزودي سيولة.",
     "cannotFundOwn": "لا يمكنك تمويل فاتورتك الخاصة",
@@ -307,6 +449,10 @@
     "hint": {
       "minRemaining": "الحد الأدنى: ${min} · الطاقة المتبقية: ${remaining}"
     },
+    "fundingSlider": {
+      "label": "شريط تمرير مبلغ التمويل",
+      "rangeHint": "الحد الأدنى {min} · الخطوة {step}"
+    },
     "ipfsLoadingPreview": "جارٍ تحميل معاينة المستند…",
     "ipfsRetry": "إعادة المحاولة",
     "ipfsOpenInNewTab": "افتح في تبويب جديد",
@@ -325,6 +471,11 @@
       "review": "الرفع والمراجعة"
     },
     "fields": {
+      "addressBook": {
+        "noAddress": "لا يوجد عنوان لحفظه",
+        "invalidAddress": "تنسيق عنوان Stellar غير صالح",
+        "saved": "تم الحفظ في دفتر العناوين"
+      },
       "invoiceNumber": "رقم الفاتورة",
       "invoiceNumberPlaceholder": "INV-2024-0001",
       "debtorName": "اسم الشركة المدينة",
@@ -368,9 +519,30 @@
       "youReceive": "مبلغ التمويل (ما ستحصل عليه)",
       "investorPayout": "مدفوعات المستثمر عند الاستحقاق",
       "capitalSeek": "رأس المال المطلوب ({percent}%)",
-      "yieldCost": "تكلفة العائد ({percent}%)"
+      "yieldCost": "تكلفة العائد ({percent}%)",
+      "netFinanceCost": "صافي تكلفة التمويل (العائد)",
+      "effectiveApr": "APR الفعلي"
     },
+    "notAvailable": "غير متاح",
     "upload": {
+      "document": "مستند الفاتورة",
+      "progress": {
+        "uploading": "جارٍ رفع الفاتورة إلى IPFS…",
+        "building": "جارٍ بناء المعاملة على السلسلة…",
+        "ipfsPin": "تثبيت IPFS",
+        "onChainMint": "السك على السلسلة",
+        "pinDescription": "جارٍ تثبيت مستند الفاتورة على IPFS. يثبت ذلك تجزئة المستند على السلسلة.",
+        "chainDescription": "جارٍ بناء ومحاكاة معاملة السك في Soroban.",
+        "cancel": "إلغاء الرفع",
+        "cancelAriaLabel": "إلغاء رفع ملف PDF الجاري"
+      },
+      "ipfsUnavailable": {
+        "title": "تخزين IPFS غير متاح مؤقتًا.",
+        "description": "لا يمكن سك فاتورتك الآن. تم حفظ جميع بيانات النموذج؛ يمكنك المحاولة عند عودة الخدمة.",
+        "retrying": "جارٍ التحقق تلقائيًا… (المحاولة {count})",
+        "retryAriaLabel": "إعادة محاولة فحص الحالة",
+        "checking": "جارٍ التحقق من توفر تخزين IPFS…"
+      },
       "dragDrop": "اسحب وأفلت ملف PDF للفاتورة هنا",
       "orClick": "أو انقر للاستعراض",
       "maxSize": "PDF فقط · الحجم الأقصى 10 ميغابايت",
@@ -380,13 +552,17 @@
       "errors": {
         "tooLarge": "حجم الملف كبير جدًا. الحجم الأقصى هو 10 ميغابايت بالضبط.",
         "invalidType": "نوع الملف غير صالح. يُسمح فقط بمستندات PDF.",
+        "invalidMagicBytes": "الملف المحدد ليس مستند PDF صالح (الرأس %PDF- مفقود).",
         "required": "يرجى رفع ملف PDF للفاتورة قبل السك.",
         "virusScanRejected": "تم رفض الملف بواسطة فحص الأمان",
         "virusScanRejectedDescription": "{reason} يرجى تحديد ملف مختلف والمحاولة مرة أخرى.",
-        "virusScanInfo": "تعرف على المزيد حول فحص الأمان الخاص بنا"
+        "virusScanInfo": "تعرف على المزيد حول فحص الأمان الخاص بنا",
+        "cancelled": "تم إلغاء الرفع."
       }
     },
     "review": {
+      "summary": "الملخص",
+      "financingCapital": "رأس مال التمويل",
       "title": "المراجعة والسك",
       "subtitle": "تأكد من تفاصيل فاتورتك قبل السك على Soroban",
       "mintButton": "سك رمز NFT للفاتورة",
@@ -397,6 +573,10 @@
       "title": "تم سك الفاتورة!",
       "subtitle": "تم تحويل فاتورتك إلى رمز NFT على شبكة Stellar Soroban وهي جاهزة للتمويل.",
       "tokenId": "معرّف رمز NFT",
+      "tokenIdFormatted": "#{id}",
+      "tokenPending": "قيد التأكيد",
+      "syncingBadge": "مزامنة",
+      "indexerLag": "الفهرسة قيد التنفيذ",
       "txHash": "تجزئة المعاملة",
       "ipfsCid": "معرّف محتوى بيانات IPFS",
       "verifyStellar": "التحقق على Stellar Expert",
@@ -433,6 +613,20 @@
       "description": "وجدنا مسودة محفوظة من جلستك السابقة. هل تريد الاستمرار من حيث توقفت؟",
       "resume": "استئناف المسودة",
       "discard": "تجاهل"
+    },
+    "errors": {
+      "partialIpfsCleanup": "فشل إنشاء الفاتورة. تمت إزالة الملفات التي رُفعت إلى IPFS.",
+      "partialIpfsCleanupFailed": "فشل إنشاء الفاتورة. تعذر إزالة بعض الملفات المرفوعة وستنتهي صلاحيتها تلقائيًا.",
+      "mintFailed": "تعذر تجهيز الفاتورة للتوقيع. يرجى المحاولة مرة أخرى."
+    },
+    "transaction": {
+      "signingTitle": "التوقيع مطلوب",
+      "submittingTitle": "جارٍ إرسال المعاملة",
+      "signingDescription": "افتح إضافة محفظة Stellar في المتصفح ووقّع المعاملة للسماح بسك NFT الفاتورة على السلسلة.",
+      "submittingDescription": "جارٍ بث معاملتك إلى شبكة Stellar. في انتظار إجماع السجل…",
+      "failedTitle": "فشل السك",
+      "failedDescription": "حدث خطأ أثناء سك فاتورتك. يرجى المحاولة مرة أخرى.",
+      "retry": "إعادة محاولة السك"
     }
   },
   "smeDashboard": {
@@ -444,6 +638,9 @@
     "connectDesc": "ربط المحفظة لعرض فواتيرك وإدارتها",
     "repaymentDue": "موعد السداد قريب",
     "repaymentDueDesc": "لديك فواتير تقترب من تاريخ سدادها. تأكد من وجود رصيد USDC كافٍ.",
+    "agingTable": {
+      "title": "تقادم المستحقات"
+    },
     "stats": {
       "totalFinanced": "إجمالي الممول",
       "activeInvoices": "الفواتير النشطة",
@@ -505,6 +702,9 @@
     "goBack": "رجوع"
   },
   "investorDashboard": {
+    "positionReport": {
+      "printFailed": "تعذّر فتح نافذة الطباعة. جرّب متصفحًا آخر."
+    },
     "title": "لوحة المستثمر",
     "subtitle": "تتبع محفظة تمويل فواتيرك",
     "browseMarketplace": "تصفح السوق",
@@ -564,9 +764,30 @@
       "description": "موّل الفواتير في السوق لبدء بناء محفظتك.",
       "message": "موّل الفواتير في السوق لبناء محفظتك."
     },
-    "fundTestnet": "تمويل حساب الاختبار"
+    "fundTestnet": "تمويل حساب الاختبار",
+    "export": {
+      "csv": "تصدير CSV",
+      "pdf": "تصدير PDF",
+      "csvAriaLabel": "تصدير المراكز كـ CSV",
+      "pdfAriaLabel": "تصدير المراكز كـ PDF",
+      "emptyTooltip": "لا توجد مراكز للتصدير"
+    }
   },
   "transactions": {
+    "csv": {
+      "columns": {
+        "hash": "رمز المعاملة",
+        "type": "النوع",
+        "status": "الحالة",
+        "amount": "المبلغ",
+        "asset": "الأصل",
+        "date": "التاريخ",
+        "timestampUtc": "الطابع الزمني (UTC، ISO 8601)",
+        "description": "الوصف",
+        "error": "خطأ"
+      },
+      "exportFailed": "تعذّر تصدير المعاملات. يرجى المحاولة مرة أخرى."
+    },
     "title": "سجل المعاملات",
     "subtitle": "نشاطك الكامل على السلسلة في بروتوكول Kora",
     "exportCsv": "تصدير CSV",
@@ -611,6 +832,9 @@
     "viewStellar": "عرض على Stellar Expert",
     "remove": "إزالة المعاملة",
     "listTitle": "المعاملات",
+    "groups": {
+      "other": "عام"
+    },
     "reason": "السبب:",
     "searchAria": "البحث في المعاملات",
     "typeFilterAria": "تصفية حسب نوع المعاملة",
@@ -646,11 +870,17 @@
       "exportAria": "تصدير المعاملات إلى CSV",
       "clearAria": "مسح سجل المعاملات",
       "clearConfirm": "هل تريد مسح كل سجل المعاملات؟ لا يمكن التراجع عن هذا الإجراء.",
+      "clearConfirmTitle": "هل تريد مسح سجل المعاملات؟",
+      "clearConfirmCancel": "إلغاء",
+      "clearConfirmConfirm": "مسح السجل",
+      "clearCleared": "تم مسح سجل المعاملات",
       "detailsTitle": "تفاصيل المعاملة",
       "closeDetailsAria": "إغلاق تفاصيل المعاملة",
       "type": "النوع",
       "txHash": "تجزئة المعاملة",
       "copyHashAria": "نسخ التجزئة",
+      "hashCopied": "تم نسخ التجزئة",
+      "hashCopyFailed": "فشل نسخ التجزئة",
       "status": "الحالة",
       "amount": "المبلغ",
       "dateTime": "التاريخ والوقت",
@@ -672,13 +902,52 @@
     "connectTitle": "ربط محفظتك",
     "connectDesc": "ربط المحفظة لعرض تحليلات محفظتك",
     "range": "النطاق:",
+  "filters": {
+    "all": "الكل",
+    "allRegions": "جميع المناطق",
+    "allCategories": "جميع الفئات",
+    "riskLabel": "المخاطر:",
+    "regionLabel": "المنطقة:",
+    "categoryLabel": "الفئة:",
+    "periodLabel": "الفترة:",
+    "clear": "مسح",
+    "riskTiers": { "AAA": "AAA", "AA": "AA", "A": "A", "BBB": "BBB", "BB": "BB", "B": "B" },
+    "jurisdictions": { "NG": "نيجيريا", "KE": "كينيا", "GH": "غانا", "ZA": "جنوب أفريقيا", "IN": "الهند", "BR": "البرازيل" },
+    "categories": { "trade": "التجارة", "services": "الخدمات", "manufacturing": "التصنيع", "retail": "البيع بالتجزئة" }
+  },
+  "filterSummary": {
+    "riskTier": "المخاطر {tier}",
+    "customRange": "نطاق مخصص",
+    "ytd": "من بداية العام حتى الآن",
+    "allTime": "كل الوقت",
+    "lastDays": "آخر {days, plural, one {يوم واحد} other {# أيام}}",
+    "allData": "محفظتك",
+    "separator": "، ",
+    "summary": "البيانات: {filters} ({period})"
+  },
+  "presets": { "days7": "٧ أيام", "days30": "٣٠ يومًا", "days90": "٩٠ يومًا", "year": "سنة واحدة", "ytd": "من بداية العام", "all": "كل الوقت", "custom": "مخصص", "apply": "تطبيق" },
+  "validation": { "invalidRange": "يجب أن يكون تاريخ البدء قبل تاريخ الانتهاء" },
+  "chartA11y": { "empty": "{title}. لا تتوفر بيانات.", "series": "{title}. {count, plural, zero {لا توجد نقاط بيانات} one {نقطة بيانات واحدة} two {نقطتا بيانات} few {# نقاط بيانات} many {# نقطة بيانات} other {# نقطة بيانات}}: {points}.", "distribution": "{title}. {count, plural, zero {لا توجد شرائح} one {شريحة واحدة} two {شريحتان} few {# شرائح} many {# شريحة} other {# شريحة}}: {segments}.", "segment": "{name}: {value}", "separator": "؛ ", "variancePoint": "{month}: المتوقع {expected}، المحقق {realized}", "treemapSummary": "{title}. الإجمالي {total} عبر {count, plural, zero {لا توجد فئات مخاطر} one {فئة مخاطر واحدة} two {فئتا مخاطر} few {# فئات مخاطر} many {# فئة مخاطر} other {# فئة مخاطر}}. {groups}.", "treemapGroup": "{group}: {value}، {percent} من المحفظة، وتشمل {children}", "treemapLeaf": "{name} {value} ({percent} من الفئة)" },
+  "charts": {
+    "titles": { "portfolio": "نمو المحفظة", "yield": "العائد بمرور الوقت", "risk": "توزيع المخاطر", "monthly": "العوائد الشهرية", "allocation": "خريطة توزيع المحفظة", "benchmark": "مقارنة المؤشرات المرجعية" },
+    "series": { "value": "القيمة", "yield": "العائد", "allocation": "التوزيع", "return": "العائد", "portfolio": "المحفظة" },
+    "empty": { "portfolio": "لا تتوفر بيانات للمحفظة", "yield": "لا تتوفر بيانات للعائد", "risk": "لا تتوفر بيانات للمخاطر", "monthly": "لا تتوفر بيانات للعوائد الشهرية", "allocation": "لا تتوفر بيانات للتوزيع", "benchmark": "لا تتوفر بيانات للمؤشرات المرجعية" },
+    "columns": { "month": "الشهر", "value": "القيمة", "yield": "العائد", "riskTier": "مستوى المخاطر", "allocation": "التوزيع", "return": "العائد" },
+    "exporting": "جارٍ التصدير…",
+    "exportError": "تعذّر تصدير {chart}. يُرجى المحاولة مرة أخرى."
+  },
     "exportPortfolio": "تصدير CSV للمحفظة",
     "exportYield": "تصدير CSV للعوائد",
     "stats": {
       "totalDeployed": "إجمالي المنشور",
       "totalYield": "إجمالي العوائد المكتسبة",
       "annualisedReturn": "العائد السنوي",
-      "defaultRate": "معدل التعثر"
+      "defaultRate": "معدل التعثر",
+      "activePositions": "المراكز النشطة",
+      "averageApr": "متوسط معدل العائد السنوي",
+      "acrossFilteredPositions": "عبر المراكز المحددة",
+      "positionsCount": "{count, plural, zero {لا توجد مراكز} one {مركز واحد} two {مركزان} few {# مراكز} many {# مركزًا} other {# مركز}}",
+      "return": "عائد بنسبة {percent}"
     },
     "treemap": {
       "title": "التوزيع حسب المخاطر والاختصاص القضائي",
@@ -704,6 +973,9 @@
       "title": "ملخص المحفظة",
       "share": "مشاركة الملخص"
     },
+    "copyLink": "نسخ الرابط المُصفّى",
+    "linkCopied": "تم نسخ الرابط",
+    "linkCopyFailed": "تعذّر نسخ الرابط",
     "a11y": {
       "filterJurisdiction": "التصفية حسب الاختصاص القضائي",
       "filterCategory": "التصفية حسب الفئة",
@@ -712,12 +984,16 @@
       "exportYield": "تصدير بيانات العائد",
       "exportRisk": "تصدير بيانات المخاطر",
       "exportReturn": "تصدير بيانات العوائد",
+      "exportMonthly": "تصدير بيانات العوائد الشهرية",
       "exportVariance": "تصدير تباين العائد كملف CSV",
       "exportSellerMetrics": "تصدير مقاييس البائع كملف CSV",
       "sellerMetricsTable": "جدول مقاييس قوائم البائع",
       "downloadDigest": "تنزيل ملخص المحفظة كملف PDF",
       "resetFilters": "إعادة تعيين الفلاتر",
       "exportData": "تصدير بيانات {label}",
+      "exportChartGroup": "تصدير {chart}",
+      "exportChartCsv": "تصدير {chart} بصيغة CSV",
+      "exportChartPng": "تصدير {chart} بصيغة PNG",
       "fromDate": "من تاريخ",
       "toDate": "إلى تاريخ"
     }
@@ -786,6 +1062,9 @@
     "writeBytes": "البايت المكتوبة",
     "simulationError": "خطأ في المحاكاة",
     "simulationErrorDesc": "لا يمكن تنفيذ هذه المعاملة. يرجى مراجعة الخطأ أدناه.",
+    "simulationErrorHint": "لم يتم توقيع أي شيء أو إرساله. راجع المبلغ وحاول مجددًا.",
+    "rpcUnavailable": "خدمة المحاكاة غير متاحة",
+    "rpcUnavailableDesc": "لم يستجب خادم Stellar RPC. تحقق من نقطة RPC أو حاول مجددًا.",
     "timeout": "انتهت مهلة المحاكاة بعد 10 ثوانٍ. يرجى المحاولة مجددًا.",
     "simulating": "جارٍ محاكاة المعاملة…",
     "proceed": "متابعة والتوقيع",
@@ -797,6 +1076,7 @@
     "kb": "{count} كيلوبايت"
   },
   "network": {
+    "serviceUnavailable": "إحدى خدمات ستيلر غير متاحة. حاول مرة أخرى بعد قليل.",
     "operational": "تعمل بشكل طبيعي",
     "degraded": "أداء منخفض",
     "down": "متوقفة",
@@ -910,11 +1190,23 @@
     "searchOptions": "بحث في الخيارات..."
   },
   "verification": {
+    "errors": {
+      "challenge_expired": "انتهت صلاحية هذا التحدي. تم طلب تحدٍ جديد.",
+      "nonce_unknown": "لم يعد هذا التحدي صالحًا. تم طلب تحدٍ جديد.",
+      "nonce_used": "تم استخدام هذا التحدي بالفعل. تم طلب تحدٍ جديد.",
+      "bad_signature": "فشل التحقق من التوقيع. يرجى المحاولة مرة أخرى.",
+      "bad_format": "طلب التحقق غير صالح. يرجى المحاولة مرة أخرى.",
+      "rate_limited": "محاولات كثيرة جدًا. يرجى الانتظار قليلًا ثم المحاولة مرة أخرى.",
+      "refreshFailed": "فشل تحديث التحدي. يرجى المحاولة مرة أخرى.",
+      "generic": "فشل التحقق. يرجى المحاولة مرة أخرى."
+    },
     "title": "التحقق من ملكية المحفظة",
     "descriptionWithAction": "لـ {actionType}، أثبت ملكيتك لهذه المحفظة بتوقيع رسالة.",
     "descriptionDefault": "أثبت ملكيتك لهذه المحفظة بتوقيع رسالة. دون معاملات أو رسوم غاز.",
     "messageToSign": "الرسالة المراد توقيعها:",
     "challengeLabel": "رسالة التحدي المراد توقيعها",
+    "challengeExpiresIn": "ينتهي التحدي خلال {time}",
+    "challengeExpired": "انتهت صلاحية هذا التحدي. أغلق وحاول مرة أخرى للحصول على تحدٍّ جديد.",
     "sessionExpiresIn": "تنتهي الجلسة خلال {time}",
     "signAndVerify": "توقيع والتحقق",
     "verifying": "جارٍ التحقق…",
@@ -924,7 +1216,9 @@
     "title": "شبكة خاطئة",
     "message": "شبكة خاطئة: متصل بـ {current}، لكن هذا التطبيق يتطلب {expected}{passphrase}. يرجى تغيير شبكة محفظتك للمتابعة.",
     "passphraseMismatch": " (عدم تطابق العبارة السرية)",
-    "dismiss": "تجاهل تحذير الشبكة الخاطئة"
+    "dismiss": "تجاهل تحذير الشبكة الخاطئة",
+    "fix": "إصلاح",
+    "switchNetwork": "تبديل الشبكة"
   },
   "addressBook": {
     "title": "دفتر العناوين",
@@ -962,7 +1256,8 @@
     "pickContact": "اختيار جهة اتصال محفوظة",
     "noContacts": "لا توجد جهات اتصال محفوظة بعد",
     "pickFromAddressBook": "اختيار من دفتر العناوين",
-    "verifiedLabel": "Label verified with signature",
+    "verifiedLabel": "تم التحقق من التسمية بالتوقيع",
+    "unverifiedLabel": "لم يتم التحقق من التسمية: التوقيع مفقود أو غير صالح",
     "signLabel": "Sign label for {label}",
     "labelSigned": "Label signed successfully",
     "signFailed": "Failed to sign label"
@@ -985,6 +1280,10 @@
     "gotIt": "حسنًا"
   },
   "settings": {
+    "error": {
+      "title": "تعذّر تحميل الإعدادات",
+      "description": "حدث خطأ أثناء تحميل إعداداتك. يرجى المحاولة مرة أخرى."
+    },
     "title": "الإعدادات",
     "subtitle": "إدارة تفضيلات الإشعارات وجولة المنتج.",
     "connectTitle": "اربط محفظتك",
@@ -992,6 +1291,20 @@
     "connectCta": "ربط المحفظة",
     "navLabel": "الإعدادات",
     "openFull": "فتح الإعدادات الكاملة",
+    "transfer": {
+      "title": "تصدير واستيراد التفضيلات",
+      "description": "احفظ نسخة احتياطية من إعداداتك ودفتر العناوين كملف مشفّر. ستحتاج إلى عبارة المرور نفسها لاستيراده.",
+      "passphrase": "عبارة المرور",
+      "passphraseHint": "{min} أحرف على الأقل. لا يتم تخزينها أو إرسالها أبدًا.",
+      "export": "تصدير مشفّر",
+      "import": "استيراد ملف",
+      "exported": "تم تصدير التفضيلات.",
+      "exportFailed": "تعذّر تصدير التفضيلات.",
+      "imported": "تم استيراد التفضيلات.",
+      "importedWithSkipped": "تم استيراد التفضيلات. دفتر العناوين: {added, plural, zero {لم تتم إضافة أي إدخال} one {تمت إضافة إدخال واحد} two {تمت إضافة إدخالين} few {تمت إضافة # إدخالات} many {تمت إضافة # إدخالًا} other {تمت إضافة # إدخال}}، {skipped, plural, zero {ولم يتم تخطي أي إدخال} one {وتم تخطي إدخال واحد} two {وتم تخطي إدخالين} few {وتم تخطي # إدخالات} many {وتم تخطي # إدخالًا} other {وتم تخطي # إدخال}} (غير صالحة أو مكررة أو تتجاوز الحد البالغ {max}).",
+      "importedWithoutAddressBook": "تم استيراد التفضيلات، لكن دفتر العناوين في هذا الملف غير صالح وتم تخطيه.",
+      "importFailed": "تعذّر الاستيراد. تحقق من الملف وعبارة المرور."
+    },
     "notifications": {
       "sectionTitle": "تفضيلات الإشعارات",
       "sectionDesc": "تحكّم في التنبيهات التي تظهر أثناء سير عملك.",
@@ -1016,8 +1329,18 @@
       },
       "resetDefaults": "إعادة الضبط إلى الافتراضي",
       "toggleAriaLabel": "تبديل {label}",
+      "quietHours": {
+        "label": "ساعات الهدوء",
+        "description": "أوقف تشغيل تذكيرات الاستحقاق خلال الساعات التي تحددها.",
+        "toggleAriaLabel": "تفعيل/تعطيل ساعات الهدوء",
+        "startLabel": "من",
+        "endLabel": "إلى",
+        "hint": "يتم إسكات التذكيرات من {start} إلى {end}."
+      },
       "tourSection": {
-        "title": "جولة الإعداد"
+        "title": "جولة الإعداد",
+        "status": "الحالة:",
+        "step": "الخطوة {count}"
       },
       "shortcutsSection": {
         "title": "اختصارات لوحة المفاتيح",
@@ -1197,7 +1520,18 @@
     "failureDetails": "تفاصيل الأخطاء",
     "batchComplete": "اكتملت العملية الدُفعية. تمت معالجة {success} فاتورة بنجاح.",
     "batchPartialFail": " فشلت بعض العمليات وقد تتطلب تدخلاً يدويًا.",
-    "done": "تم"
+    "done": "تم",
+    "confirmSummary": {
+      "heading": "ملخص التأثير",
+      "cancelAction": "إلغاء الفواتير",
+      "repayAction": "سداد الفواتير",
+      "selected": "المحددة",
+      "eligible": "المؤهلة",
+      "skipped": "المتجاهلة",
+      "cancelEffect": "{count, plural, zero {لن يتم إلغاء أي فاتورة غير ممولة.} one {سيتم إلغاء فاتورة واحدة غير ممولة.} two {سيتم إلغاء فاتورتين غير ممولتين.} few {سيتم إلغاء # فواتير غير ممولة.} many {سيتم إلغاء # فاتورة غير ممولة.} other {سيتم إلغاء # فاتورة غير ممولة.}} يتم تجاهل الاختيارات غير المؤهلة.",
+      "repayEffect": "{count, plural, zero {لن يتم سداد أي فاتورة مستحقة.} one {سيتم سداد فاتورة واحدة مستحقة بالتتابع.} two {سيتم سداد فاتورتين مستحقتين بالتتابع.} few {سيتم سداد # فواتير مستحقة بالتتابع.} many {سيتم سداد # فاتورة مستحقة بالتتابع.} other {سيتم سداد # فاتورة مستحقة بالتتابع.}} يتم تجاهل الاختيارات غير المؤهلة.",
+      "noneEligible": "لا توجد فواتير محددة مؤهلة لهذا الإجراء."
+    }
   },
   "shareInvoice": {
     "shareButton": "مشاركة",
@@ -1230,6 +1564,19 @@
     "invoiceRepaidDesc": "تم سداد الفاتورة رقم {tokenId} بالكامل",
     "invoiceCancelled": "تم إلغاء الفاتورة",
     "invoiceCancelledDesc": "تم إلغاء الفاتورة رقم {tokenId}"
+  },
+  "fileInput": {
+    "validating": "جارٍ التحقق من ملف PDF…",
+    "progressLabel": "تقدم التحقق من ملف PDF",
+    "cancel": "إلغاء",
+    "cancelLabel": "إلغاء التحقق من ملف PDF",
+    "errors": {
+      "tooLarge": "الملف كبير جدًا (الحد الأقصى {maxSizeMB}ميغابايت): {filename}",
+      "invalidType": "يتم قبول ملفات PDF فقط: {filename}",
+      "invalidHeader": "يتم قبول ملفات PDF فقط",
+      "empty": "الملف فارغ",
+      "invalidSelection": "اختيار ملف غير صالح"
+    }
   },
   "language": {
     "label": "اللغة",
@@ -1304,7 +1651,14 @@
     "totalFees": "إجمالي الرسوم ({rate})",
     "total": "المبلغ المستحق",
     "noFees": "لا توجد رسوم على هذا الاستحواذ.",
-    "listingNote": "يدفع المشتري {rate} رسومًا فوق السعر المطلوب."
+    "listingNote": "يدفع المشتري {rate} رسومًا فوق السعر المطلوب.",
+    "protocolFeeAria": "ما هي رسوم البروتوكول؟",
+    "marketFeeAria": "ما هي رسوم السوق؟",
+    "totalFeeAria": "كيف يتم احتساب الإجمالي",
+    "protocolFeeTooltip": "تدعم رسوم البروتوكول البالغة {rate} عقود Kora على Soroban التي تحتفظ بهذه الصفقة في الضمان.",
+    "marketFeeTooltip": "تذهب رسوم السوق البالغة {rate} إلى المنصة التي تُدرج هذه الفاتورة.",
+    "totalFeeTooltip": "سعر المركز بالإضافة إلى {fees} رسومًا. تدفع {total}.",
+    "tooltipTriggerLabel": "عرض تفاصيل الرسوم"
   },
   "concentrationRisk": {
     "title": "مخاطر التركّز",
@@ -1347,6 +1701,27 @@
     "noData": "لا توجد مراكز ممولة للتجميع بعد.",
     "export": "تصدير المجموعات"
   },
+  "secondary": {
+    "filters": {
+      "tenor": {
+        "all": "كل المدد",
+        "0-30": "0 - 30 يومًا",
+        "31-60": "31 - 60 يومًا",
+        "61-90": "61 - 90 يومًا",
+        "90+": "90+ يومًا"
+      },
+      "yield": {
+        "0": "أي عائد",
+        "5": "عائد 5%+",
+        "10": "عائد 10%+",
+        "15": "عائد 15%+"
+      }
+    }
+  },
+  "killSwitch": {
+    "title": "الإجراءات متوقفة مؤقتًا",
+    "description": "هذا الإجراء معطّل في هذا النشر. حاول مرة أخرى لاحقًا."
+  },
   "secondaryMarket": {
     "title": "السوق الثانوي",
     "badge": "مراكز قابلة للتحويل من نظير لنظير",
@@ -1387,6 +1762,7 @@
     "sellerAddress": "عنوان البائع",
     "acquirePosition": "الاستحواذ على المركز",
     "connectWalletToAcquire": "اتصل بالمحفظة للاستحواذ",
+    "connectWalletDescription": "يرجى الاتصال بمحفظتك أولًا.",
     "acceptTransfer": "قبول النقل",
     "listingAria": "عرض ثانوي للفاتورة {invoiceNumber}",
     "listingAriaStale": "عرض ثانوي للفاتورة {invoiceNumber} — غير متاح، تم نقل المركز",

@@ -20,9 +20,12 @@
  */
 
 import { NextRequest, NextResponse } from "next/server";
+import { timingSafeEqual } from "@/lib/timingSafeEqual";
 
 export const CSRF_COOKIE = "__kora_csrf";
 export const CSRF_HEADER = "x-kora-csrf";
+/** Cookie lifetime: 1 hour. The client refreshes on a 403 once it lapses. */
+export const CSRF_COOKIE_MAX_AGE_SECONDS = 60 * 60;
 
 /**
  * Verify the CSRF token on an incoming mutating request.
@@ -41,7 +44,7 @@ export function verifyCsrf(request: NextRequest): NextResponse | null {
     );
   }
 
-  if (cookieToken !== headerToken) {
+  if (!timingSafeEqual(cookieToken, headerToken)) {
     return NextResponse.json(
       { error: "CSRF token mismatch" },
       { status: 403 }
@@ -62,7 +65,7 @@ export function issueCsrfToken(response: NextResponse): string {
     sameSite: "strict",
     secure: process.env.NODE_ENV === "production",
     path: "/",
-    // No explicit maxAge — token lives for the browser session
+    maxAge: CSRF_COOKIE_MAX_AGE_SECONDS,
   });
   return token;
 }

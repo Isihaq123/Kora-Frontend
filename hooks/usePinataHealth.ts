@@ -23,6 +23,12 @@ export interface UsePinataHealthResult {
   status: PinataHealthStatus;
   isHealthy: boolean;
   isChecking: boolean;
+  /**
+   * True when Pinata is unreachable and metadata views should render their
+   * degraded fallback UI (banner + placeholder fields) instead of looking
+   * like the invoice has no metadata at all.
+   */
+  isDegraded: boolean;
   /** Number of automatic backoff retries performed since the last healthy check. */
   retryCount: number;
   /** Timestamp (ms) of the last completed check, or null before the first. */
@@ -44,6 +50,12 @@ export interface UsePinataHealthResult {
  * - When `autoRetry` is enabled, an unhealthy result schedules escalating
  *   background re-checks (exponential backoff) so the wizard self-heals once
  *   Pinata recovers, without hammering the endpoint.
+ * - `isDegraded` lets metadata views distinguish "Pinata is down" from
+ *   "this invoice has no metadata" so they can show a fallback instead of
+ *   appearing empty.
+ * - When the browser is offline, the probe is skipped and the hook reports
+ *   `unhealthy`/degraded immediately (no network churn), then re-probes once
+ *   connectivity returns so metadata views recover without a manual retry.
  */
 export function usePinataHealth(
   options: UsePinataHealthOptions = {}
@@ -78,6 +90,17 @@ export function usePinataHealth(
   const run = useCallback(
     async (force: boolean) => {
       if (force) invalidatePinataHealthCache();
+
+      // Offline: skip the network probe entirely and report degraded so
+      // metadata views show their fallback instead of hanging on a request.
+      if (typeof navigator !== "undefined" && navigator.onLine === false) {
+        if (!mountedRef.current) return false;
+        clearTimer();
+        setStatus("unhealthy");
+        setLastCheckedAt(Date.now());
+        return false;
+      }
+
       setStatus("checking");
       const healthy = await checkPinataHealth();
       if (!mountedRef.current) return healthy;
@@ -123,10 +146,25 @@ export function usePinataHealth(
     };
   }, [run, clearTimer]);
 
+  // Re-probe when connectivity returns so degraded metadata views recover
+  // automatically after an offline period.
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const handleOnline = () => {
+      clearTimer();
+      retriesRef.current = 0;
+      setRetryCount(0);
+      void run(true);
+    };
+    window.addEventListener("online", handleOnline);
+    return () => window.removeEventListener("online", handleOnline);
+  }, [run, clearTimer]);
+
   return {
     status,
     isHealthy: status === "healthy",
     isChecking: status === "checking",
+    isDegraded: status === "unhealthy",
     retryCount,
     lastCheckedAt,
     recheck,
