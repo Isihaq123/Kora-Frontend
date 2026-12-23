@@ -705,7 +705,20 @@
   },
   "investorDashboard": {
     "positionReport": {
-      "printFailed": "No se pudo abrir el cuadro de impresión. Prueba con otro navegador."
+      "printFailed": "No se pudo abrir el cuadro de impresión. Prueba con otro navegador.",
+      "exportPdf": "Exportar como PDF",
+      "exportPdfLabel": "Exportar detalles de posición como PDF",
+      "loadingLabel": "Cargando detalles de posición",
+      "investedAmount": "Monto invertido",
+      "expectedReturn": "Retorno esperado",
+      "roi": "ROI",
+      "status": "Estado",
+      "investmentDate": "Fecha de inversión",
+      "maturityDate": "Fecha de vencimiento",
+      "debtor": "Deudor",
+      "amount": "Monto",
+      "apr": "TAE",
+      "yieldEarned": "Rendimiento obtenido"
     },
     "title": "Panel de Inversor",
     "subtitle": "Sigue tu portafolio de financiamiento de facturas",

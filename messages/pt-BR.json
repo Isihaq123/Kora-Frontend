@@ -705,7 +705,20 @@
   },
   "investorDashboard": {
     "positionReport": {
-      "printFailed": "Não foi possível abrir a janela de impressão. Tente outro navegador."
+      "printFailed": "Não foi possível abrir a janela de impressão. Tente outro navegador.",
+      "exportPdf": "Exportar como PDF",
+      "exportPdfLabel": "Exportar detalhes da posição como PDF",
+      "loadingLabel": "Carregando detalhes da posição",
+      "investedAmount": "Valor investido",
+      "expectedReturn": "Retorno esperado",
+      "roi": "ROI",
+      "status": "Status",
+      "investmentDate": "Data do investimento",
+      "maturityDate": "Data de vencimento",
+      "debtor": "Devedor",
+      "amount": "Valor",
+      "apr": "TAE",
+      "yieldEarned": "Rendimento obtido"
     },
     "title": "Painel do Investidor",
     "subtitle": "Acompanhe sua carteira de financiamento de faturas",
