@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useRef, useState } from "react";
+import React, { useEffect, useId, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import {
   checkPresetImportFile,
@@ -21,9 +21,17 @@ export default function PresetImportExport() {
   const importPresets = useInvoiceStore((s) => s.importPresets);
   const presetCount = useInvoiceStore((s) => s.savedPresets.length);
   const fileRef = useRef<HTMLInputElement>(null);
+  const toggleRef = useRef<HTMLButtonElement>(null);
+  const pasteRef = useRef<HTMLTextAreaElement>(null);
+  const panelId = useId();
+  const pasteId = useId();
   const [paste, setPaste] = useState("");
   const [message, setMessage] = useState<{ kind: "ok" | "err"; text: string } | null>(null);
   const [showImport, setShowImport] = useState(false);
+
+  useEffect(() => {
+    if (showImport) pasteRef.current?.focus();
+  }, [showImport]);
 
   const handleExportFile = () => {
     const blob = new Blob([exportPresetsText()], { type: "application/json" });
@@ -108,8 +116,11 @@ export default function PresetImportExport() {
         Copy JSON
       </button>
       <button
+        ref={toggleRef}
         type="button"
         onClick={() => setShowImport((v) => !v)}
+        aria-expanded={showImport}
+        aria-controls={panelId}
         className="rounded-md border border-zinc-800 px-3 py-1.5 text-xs font-medium text-zinc-300 hover:bg-zinc-900"
         data-testid="preset-import-toggle"
       >
@@ -127,7 +138,20 @@ export default function PresetImportExport() {
         }}
       />
       {showImport && (
-        <div className="w-full space-y-2 rounded-lg border border-zinc-800 p-3">
+        <div
+          id={panelId}
+          role="region"
+          aria-label={t("panelLabel")}
+          onKeyDown={(e) => {
+            if (e.key === "Escape") {
+              e.stopPropagation();
+              setShowImport(false);
+              toggleRef.current?.focus();
+            }
+          }}
+          className="w-full space-y-2 rounded-lg border border-zinc-800 p-3"
+          data-testid="preset-import-panel"
+        >
           <div className="flex gap-2">
             <button
               type="button"
@@ -138,7 +162,12 @@ export default function PresetImportExport() {
               Choose file…
             </button>
           </div>
+          <label htmlFor={pasteId} className="sr-only">
+            {t("pasteLabel")}
+          </label>
           <textarea
+            id={pasteId}
+            ref={pasteRef}
             value={paste}
             onChange={(e) => setPaste(e.target.value)}
             placeholder='Paste exported preset JSON, then click "Apply import"'

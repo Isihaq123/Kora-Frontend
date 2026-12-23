@@ -207,7 +207,7 @@ query tuning can never disagree about which mode is active.
 ### Client State — Zustand
 
 - **walletStore**: Persisted to `localStorage` via `zustand/middleware/persist`. Survives page refresh.
-- **invoiceStore**: Ephemeral marketplace filter/sort state. The watchlist, comparison list and saved filter presets are persisted. Preset imports are limited to `MAX_PRESET_IMPORT_BYTES` (64 KiB of UTF-8): files are checked by `File.size` before they are read, and pasted text before it is parsed. A rejected import changes nothing and returns a `code` (`empty`, `too_large` or `invalid`).
+- **invoiceStore**: Ephemeral marketplace filter/sort state. The watchlist, comparison list and saved filter presets are persisted. Preset imports are limited to `MAX_PRESET_IMPORT_BYTES` (64 KiB of UTF-8): files are checked by `File.size` before they are read, and pasted text before it is parsed. A rejected import changes nothing and returns a `code` (`empty`, `too_large` or `invalid`). The `PresetImportExport` panel exposes `aria-expanded`/`aria-controls` on its toggle, gives the paste field a localized label (`marketplace.presetImport.pasteLabel`), moves focus to the textarea when it opens, and closes on `Escape` while returning focus to the toggle. Status and error messages use `role="status"` and `role="alert"`.
 - **uiStore**: Ephemeral modal and transaction status.
 
 **Rule:** Never put server data in Zustand. Never put UI state in TanStack Query.

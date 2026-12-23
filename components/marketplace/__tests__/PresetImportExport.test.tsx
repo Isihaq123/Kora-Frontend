@@ -1,9 +1,12 @@
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { NextIntlClientProvider } from "next-intl";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import PresetImportExport from "@/components/marketplace/PresetImportExport";
 import messages from "@/messages/en.json";
+import es from "@/messages/es.json";
+import ar from "@/messages/ar.json";
+import ptBR from "@/messages/pt-BR.json";
 import {
   buildPresetArtifact,
   DEFAULT_FILTERS,
@@ -106,5 +109,95 @@ describe("PresetImportExport import", () => {
     });
     fireEvent.click(screen.getByTestId("preset-import-apply"));
     expect(await alertText()).toContain("larger than 64 KiB");
+  });
+});
+
+describe("PresetImportExport accessibility (#1396)", () => {
+  beforeEach(() => {
+    useInvoiceStore.setState({ savedPresets: [] });
+    render(
+      <NextIntlClientProvider locale="en" messages={messages}>
+        <PresetImportExport />
+      </NextIntlClientProvider>,
+    );
+  });
+
+  it("exposes aria-expanded and aria-controls on the import toggle", () => {
+    const toggle = screen.getByRole("button", { name: "Import presets" });
+    expect(toggle).toHaveAttribute("aria-expanded", "false");
+    expect(toggle).toHaveAttribute("aria-controls");
+
+    fireEvent.click(toggle);
+
+    expect(toggle).toHaveAttribute("aria-expanded", "true");
+    const panel = screen.getByRole("region", {
+      name: messages.marketplace.presetImport.panelLabel,
+    });
+    expect(toggle).toHaveAttribute("aria-controls", panel.id);
+
+    fireEvent.click(toggle);
+    expect(toggle).toHaveAttribute("aria-expanded", "false");
+    expect(screen.queryByRole("region")).not.toBeInTheDocument();
+  });
+
+  it("labels the paste field and moves focus to it when the panel opens", () => {
+    const toggle = screen.getByTestId("preset-import-toggle");
+    expect(
+      screen.queryByLabelText(messages.marketplace.presetImport.pasteLabel),
+    ).not.toBeInTheDocument();
+
+    fireEvent.click(toggle);
+
+    const textarea = screen.getByLabelText(
+      messages.marketplace.presetImport.pasteLabel,
+    );
+    expect(textarea).toHaveFocus();
+    expect(textarea.tagName).toBe("TEXTAREA");
+    expect(textarea).toHaveAttribute("id");
+  });
+
+  it("closes the panel on Escape and returns focus to the toggle", () => {
+    const toggle = screen.getByTestId("preset-import-toggle");
+    fireEvent.click(toggle);
+    const textarea = screen.getByLabelText(
+      messages.marketplace.presetImport.pasteLabel,
+    );
+
+    fireEvent.keyDown(textarea, { key: "Escape" });
+
+    expect(screen.queryByTestId("preset-import-panel")).not.toBeInTheDocument();
+    expect(toggle).toHaveAttribute("aria-expanded", "false");
+    expect(toggle).toHaveFocus();
+  });
+
+  it("announces empty paste import errors with role alert", async () => {
+    fireEvent.click(screen.getByTestId("preset-import-toggle"));
+    fireEvent.click(screen.getByTestId("preset-import-apply"));
+
+    expect(await alertText()).toBe(messages.marketplace.presetImport.empty);
+    expect(screen.getByRole("alert")).toBeInTheDocument();
+  });
+
+  it("uses the localized paste label in every locale", () => {
+    cleanup();
+    const locales = [
+      { locale: "es" as const, messages: es },
+      { locale: "ar" as const, messages: ar },
+      { locale: "pt-BR" as const, messages: ptBR },
+    ];
+
+    for (const { locale, messages: localeMessages } of locales) {
+      const { unmount } = render(
+        <NextIntlClientProvider locale={locale} messages={localeMessages}>
+          <PresetImportExport />
+        </NextIntlClientProvider>,
+      );
+
+      fireEvent.click(screen.getByTestId("preset-import-toggle"));
+      expect(
+        screen.getByLabelText(localeMessages.marketplace.presetImport.pasteLabel),
+      ).toBeInTheDocument();
+      unmount();
+    }
   });
 });
