@@ -13,6 +13,8 @@
  */
 
 import type { NextWebVitalsMetric } from "next/app";
+import { getCsrfToken } from "@/lib/csrfClient";
+import { env } from "@/lib/env";
 
 // ─── Thresholds ───────────────────────────────────────────────────────────────
 
@@ -233,12 +235,12 @@ let _flushTimer: ReturnType<typeof setTimeout> | null = null;
 function scheduleFlush(): void {
   if (_flushTimer !== null) return;
   _flushTimer = setTimeout(() => {
-    flushVitals();
+    void flushVitals();
     _flushTimer = null;
   }, 2000); // batch within 2 s
 }
 
-export function flushVitals(): void {
+export async function flushVitals(): Promise<void> {
   if (_queue.length === 0) return;
   const payload = _queue.splice(0);
 
@@ -256,19 +258,18 @@ export function flushVitals(): void {
     })),
   });
 
-  // Use sendBeacon when available (non-blocking, survives page unload)
-  if (typeof navigator !== "undefined" && navigator.sendBeacon) {
-    navigator.sendBeacon("/api/vitals", new Blob([body], { type: "application/json" }));
-  } else {
-    fetch("/api/vitals", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body,
-      keepalive: true,
-    }).catch(() => {
-      // Silently ignore — vitals reporting must never break the app
-    });
-  }
+  const csrfToken = await getCsrfToken();
+  fetch("/api/vitals", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      ...(csrfToken ? { "x-kora-csrf": csrfToken } : {}),
+    },
+    body,
+    keepalive: true,
+  }).catch(() => {
+    // Silently ignore — vitals reporting must never break the app
+  });
 }
 
 export function sendVitalToEndpoint(metric: NextWebVitalsMetric): void {
@@ -282,6 +283,12 @@ export function handleWebVital(metric: NextWebVitalsMetric): void {
   if (process.env.NODE_ENV === "development") {
     logVitalToConsole(metric);
   } else {
-    sendVitalToEndpoint(metric);
+    // Probabilistic sampling: skip this metric if a random roll exceeds the
+    // configured rate. NEXT_PUBLIC_VITALS_SAMPLE_RATE=0.1 sends ~10 % of page
+    // loads to /api/vitals, keeping ingest volume in check (#1212).
+    const sampleRate = env.NEXT_PUBLIC_VITALS_SAMPLE_RATE;
+    if (Math.random() <= sampleRate) {
+      sendVitalToEndpoint(metric);
+    }
   }
 }

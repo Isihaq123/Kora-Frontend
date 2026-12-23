@@ -1,3 +1,6 @@
+import { getMaskedDebtorName } from "@/lib/debtorPrivacy";
+import type { Invoice } from "@/types/invoice";
+
 /**
  * exportPdf — captures a DOM element and downloads it as a PDF.
  *
@@ -57,33 +60,184 @@ export async function exportPdf(elementId: string, filename: string): Promise<vo
 }
 
 /**
+ * exportChartPng — captures a visible chart element and downloads it as PNG.
+ *
+ * Uses html2canvas loaded dynamically. Returns false (without throwing) when
+ * the element is missing or capture fails so callers can show a localized error.
+ */
+export async function exportChartPng(
+  elementId: string,
+  filename: string
+): Promise<boolean> {
+  const element =
+    typeof document !== "undefined" ? document.getElementById(elementId) : null;
+  if (!element) {
+    console.warn(`[exportChartPng] Element #${elementId} not found`);
+    return false;
+  }
+
+  try {
+    const { default: html2canvas } = await import("html2canvas");
+    const canvas = await html2canvas(element, {
+      scale: 2,
+      useCORS: true,
+      backgroundColor: "#09090b",
+      logging: false,
+    });
+
+    const link = document.createElement("a");
+    link.href = canvas.toDataURL("image/png");
+    link.download = filename.endsWith(".png") ? filename : `${filename}.png`;
+    link.style.display = "none";
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    return true;
+  } catch (err) {
+    console.error("[exportChartPng] Failed:", err);
+    return false;
+  }
+}
+
+/**
+ * Field delimiter for a locale's CSV (#1179). Locales whose decimal separator
+ * is "," (es, pt-BR, …) use ";" — the convention spreadsheet apps apply for
+ * those locales — so localized amounts like "1.234,56" stay in one column.
+ */
+export function csvDelimiterForLocale(locale?: string): "," | ";" {
+  if (!locale) return ",";
+  try {
+    const decimal = new Intl.NumberFormat(locale)
+      .formatToParts(1.5)
+      .find((part) => part.type === "decimal")?.value;
+    return decimal === "," ? ";" : ",";
+  } catch {
+    return ",";
+  }
+}
+
+/**
+ * Locale-aware number for CSV cells. Non-numeric input is returned unchanged
+ * (trimmed) instead of becoming "NaN", so a malformed amount never corrupts
+ * the export.
+ */
+export function formatCsvNumber(value: unknown, locale?: string): string {
+  if (value == null || value === "") return "";
+  const num = typeof value === "number" ? value : Number(String(value).trim());
+  if (!Number.isFinite(num)) return String(value).trim();
+  try {
+    return new Intl.NumberFormat(locale, {
+      useGrouping: false,
+      maximumFractionDigits: 7, // Stellar amounts have 7 decimal places
+    }).format(num);
+  } catch {
+    return String(num);
+  }
+}
+
+/**
+ * Locale-aware date/time for CSV cells. Invalid dates yield "" rather than
+ * "Invalid Date".
+ */
+export function formatCsvDate(value: string | number | Date, locale?: string): string {
+  const date = value instanceof Date ? value : new Date(value);
+  if (Number.isNaN(date.getTime())) return "";
+  try {
+    return new Intl.DateTimeFormat(locale, {
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+      hour: "2-digit",
+      minute: "2-digit",
+      second: "2-digit",
+      timeZoneName: "short",
+    }).format(date);
+  } catch {
+    return date.toISOString();
+  }
+}
+
+export interface CsvOptions {
+  /** Field delimiter. Defaults to "," (or the locale's, via `locale`). */
+  delimiter?: "," | ";";
+  /** Picks the delimiter via {@link csvDelimiterForLocale} when `delimiter` is unset. */
+  locale?: string;
+  /** Header labels to display, keyed by column; defaults to the column key. */
+  headerLabels?: Record<string, string>;
+}
+
+export interface SmeInvoiceCsvRow extends Record<string, unknown> {
+  invoiceNumber: string;
+  debtorName: string;
+  amount: number;
+  currency: string;
+  apr: number;
+  status: string;
+  dueDate: string;
+  createdAt: string;
+}
+
+/** Builds SME export rows with debtor names masked according to invoice privacy. */
+export function buildSmeInvoiceCsvRows(invoices: Invoice[]): SmeInvoiceCsvRow[] {
+  return invoices.map((invoice) => ({
+    invoiceNumber: invoice.metadata.invoiceNumber,
+    debtorName: getMaskedDebtorName(invoice),
+    amount: invoice.metadata.amount,
+    currency: invoice.metadata.currency,
+    apr: invoice.terms.apr,
+    status: invoice.status,
+    dueDate: invoice.metadata.dueDate,
+    createdAt: invoice.createdAt,
+  }));
+}
+
+/** Serializes rows to CSV text (RFC 4180 quoting). Pure; used by `exportCsv`. */
+export function buildCsv<T extends Record<string, unknown>>(
+  data: T[],
+  headers?: string[],
+  options: CsvOptions = {}
+): string {
+  const cols = headers ?? (data.length ? Object.keys(data[0]) : []);
+  if (!cols.length) return "";
+  const delimiter = options.delimiter ?? csvDelimiterForLocale(options.locale);
+
+  const escape = (val: unknown): string => {
+    const str = val == null ? "" : String(val);
+    // Keep numbers (including locale-formatted numeric strings) parseable; prefix
+    // other formula-leading cells so spreadsheet apps treat them as text.
+    const isNumeric = typeof val === "number" || /^[+-]?(?:\d+(?:[.,]\d*)?|[.,]\d+)$/.test(str);
+    const safe = !isNumeric && /^[=+\-@\t\r]/.test(str) ? `'${str}` : str;
+    return safe.includes(delimiter) || safe.includes('"') || safe.includes("\n") || safe.includes("\r")
+      ? `"${safe.replace(/"/g, '""')}"`
+      : safe;
+  };
+
+  const headerRow = cols.map((c) => escape(options.headerLabels?.[c] ?? c)).join(delimiter);
+  const rows = data.map((row) => cols.map((h) => escape(row[h])).join(delimiter));
+  return [headerRow, ...rows].join("\n");
+}
+
+/**
  * exportCsv — converts an array of objects to a CSV file and triggers download.
  *
  * @param data      - array of plain objects
  * @param filename  - output filename (with or without .csv extension)
+ * @param headers   - column keys/order (defaults to the first row's keys)
+ * @param options   - delimiter/locale/header labels (see {@link CsvOptions})
  */
 export function exportCsv<T extends Record<string, unknown>>(
   data: T[],
   filename: string,
-  headers?: string[]
+  headers?: string[],
+  options: CsvOptions = {}
 ): void {
-  const cols = headers ?? (data.length ? Object.keys(data[0]) : []);
-  if (!cols.length) return;
+  const csv = buildCsv(data, headers, options);
+  if (!csv) return;
 
-  const rows = data.map((row) =>
-    cols
-      .map((h) => {
-        const val = row[h];
-        const str = val == null ? "" : String(val);
-        return str.includes(",") || str.includes('"') || str.includes("\n")
-          ? `"${str.replace(/"/g, '""')}"`
-          : str;
-      })
-      .join(",")
-  );
-
-  const csv = [cols.join(","), ...rows].join("\n");
-  const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+  // A UTF-8 BOM makes spreadsheet apps decode accented headers (es, pt-BR)
+  // correctly instead of guessing a legacy codepage.
+  const bom = options.locale ? "﻿" : "";
+  const blob = new Blob([bom + csv], { type: "text/csv;charset=utf-8;" });
   const url = URL.createObjectURL(blob);
 
   const link = document.createElement("a");
@@ -99,7 +253,7 @@ export function exportCsv<T extends Record<string, unknown>>(
 /**
  * exportInvoiceCalendarIcs — exports an invoice repayment/maturity date as an ICS calendar file.
  *
- * Generates RFC 5545 compliant iCalendar event file with zero PII beyond invoice number and amount.
+ * Generates an RFC 5545 compliant calendar event without debtor identity.
  */
 export function exportInvoiceCalendarIcs(invoice: {
   id: string;
@@ -123,8 +277,7 @@ export function exportInvoiceCalendarIcs(invoice: {
   const endStr = formatDateUtc(dtEnd);
 
   const summary = `Invoice Repayment Due: ${invoice.metadata.invoiceNumber}`;
-  const debtorText = invoice.metadata.debtorName ? ` (${invoice.metadata.debtorName})` : "";
-  const description = `Repayment due for invoice ${invoice.metadata.invoiceNumber}${debtorText}. Amount: ${invoice.metadata.amount} ${invoice.metadata.currency}, APR: ${invoice.terms.apr}%.`;
+  const description = `Repayment due for invoice ${invoice.metadata.invoiceNumber}. Amount: ${invoice.metadata.amount} ${invoice.metadata.currency}, APR: ${invoice.terms.apr}%.`;
 
   const icsLines = [
     "BEGIN:VCALENDAR",

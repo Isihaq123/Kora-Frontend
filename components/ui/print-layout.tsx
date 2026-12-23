@@ -53,6 +53,27 @@ const PRINT_STYLES = `
     display: none !important;
   }
 
+  /* ── Redaction (#1182) ──────────────────────────────────────── */
+  /* Screen renderings that may carry private debtor fields are     */
+  /* removed from print; their redacted print-only twins replace    */
+  /* them. Selectors are attribute-based so no utility can undo it. */
+  [data-print-redact] {
+    display: none !important;
+  }
+  [data-print-only] {
+    display: block !important;
+  }
+
+  /* ── Standalone reports (#1348) ─────────────────────────────── */
+  /* A report portaled into <body> prints alone: everything next to */
+  /* it (page, open drawer, toasts) is hidden.                      */
+  body:has(> [data-print-standalone]) > *:not([data-print-standalone]) {
+    display: none !important;
+  }
+  [data-print-standalone] {
+    display: block !important;
+  }
+
   /* ── Page setup ─────────────────────────────────────────────── */
   @page {
     margin: 18mm 15mm;

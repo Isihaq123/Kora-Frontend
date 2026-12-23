@@ -114,11 +114,30 @@ const clientSchema = z.object({
     .transform((v) => v !== "false")
     .default("true"),
 
+  /**
+   * Optional USDC issuer address override.
+   * Defaults to Circle's canonical testnet issuer when unset.
+   * Set NEXT_PUBLIC_USDC_ISSUER on mainnet to the live Circle issuer.
+   */
+  NEXT_PUBLIC_USDC_ISSUER: z
+    .string()
+    .optional()
+    .default("GA5ZSEJYB37JRC5AVCIA5MOP4RHTM335X2KGX3IHOJAPP5RE34K4KZVN"),
+
   /** Configurable USDC threshold requiring KYC before funding above this limit. */
   NEXT_PUBLIC_KYC_FUND_THRESHOLD: z
     .string()
     .transform((v) => parseInt(v, 10))
     .default("10000"),
+
+  /**
+   * Where an investor can acquire or bridge USDC when their wallet balance is
+   * too low to fund an invoice (#1245). Testnet uses the in-app faucet instead.
+   */
+  NEXT_PUBLIC_USDC_ACQUIRE_URL: z
+    .string()
+    .url()
+    .default("https://stellar.org/products-and-tools/circle-usdc-eurc"),
 
   // ─── Secondary market fees (issue #597) ────────────────────────────────────
   // Expressed in basis points so the config carries no rounding of its own:
@@ -142,6 +161,26 @@ const clientSchema = z.object({
       message: "Market fee must be between 0 and 10000 bps",
     })
     .default("25"),
+
+  /**
+   * Fraction of page loads on which Web Vitals are sampled and sent to
+   * /api/vitals. Must be between 0 (disabled) and 1 (every load).
+   * Defaults to 1 in development and 0.1 (10 %) in production so the pipeline
+   * stays below typical analytics quotas without losing representative data.
+   *
+   * Privacy impact: a lower rate reduces the number of URL-shape records
+   * ingested per user session. See docs/vitals-privacy.md for the full
+   * redaction contract and sampling rationale.
+   *
+   * @example NEXT_PUBLIC_VITALS_SAMPLE_RATE=0.05  # 5 % of loads
+   */
+  NEXT_PUBLIC_VITALS_SAMPLE_RATE: z
+    .string()
+    .transform((v) => parseFloat(v))
+    .refine((v) => Number.isFinite(v) && v >= 0 && v <= 1, {
+      message: "NEXT_PUBLIC_VITALS_SAMPLE_RATE must be a number between 0 and 1",
+    })
+    .default(process.env.NODE_ENV === "production" ? "0.1" : "1"),
 });
 
 // ─── Server-only schema ───────────────────────────────────────────────────────
@@ -186,10 +225,14 @@ const clientEnv = {
   NEXT_PUBLIC_ENABLE_MOCK_DATA: process.env.NEXT_PUBLIC_ENABLE_MOCK_DATA,
   NEXT_PUBLIC_ENABLE_DEVTOOLS: process.env.NEXT_PUBLIC_ENABLE_DEVTOOLS,
   NEXT_PUBLIC_KYC_FUND_THRESHOLD: process.env.NEXT_PUBLIC_KYC_FUND_THRESHOLD,
+  NEXT_PUBLIC_USDC_ISSUER: process.env.NEXT_PUBLIC_USDC_ISSUER,
+  NEXT_PUBLIC_USDC_ACQUIRE_URL: process.env.NEXT_PUBLIC_USDC_ACQUIRE_URL,
   NEXT_PUBLIC_SECONDARY_PROTOCOL_FEE_BPS:
     process.env.NEXT_PUBLIC_SECONDARY_PROTOCOL_FEE_BPS,
   NEXT_PUBLIC_SECONDARY_MARKET_FEE_BPS:
     process.env.NEXT_PUBLIC_SECONDARY_MARKET_FEE_BPS,
+  NEXT_PUBLIC_VITALS_SAMPLE_RATE:
+    process.env.NEXT_PUBLIC_VITALS_SAMPLE_RATE,
 };
 
 // ─── Parse & validate ─────────────────────────────────────────────────────────
@@ -233,6 +276,16 @@ function parseEnv() {
           `See README.md → "Smart Contract Deployment" for instructions.`,
       );
     }
+  }
+
+  // Upload auth (#1322): verifyUploadToken ignores the mock flag in
+  // production, so mock data in a production build is a misconfiguration.
+  if (mockEnabled && process.env.NODE_ENV === "production") {
+    console.warn(
+      "⚠️  NEXT_PUBLIC_ENABLE_MOCK_DATA=true in a production build. Mock " +
+        "upload tokens are rejected in production; /api/upload still " +
+        "requires a real signed token.",
+    );
   }
 
   if (!isServer) {
