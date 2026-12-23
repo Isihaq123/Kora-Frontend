@@ -199,7 +199,9 @@
     "presetImport": {
       "tooLarge": "The import is larger than {max} KiB. Choose a smaller file or paste less text.",
       "empty": "Nothing to import. Choose a file or paste exported preset JSON.",
-      "unreadable": "The file could not be read. Try choosing it again."
+      "unreadable": "The file could not be read. Try choosing it again.",
+      "pasteLabel": "Paste preset JSON",
+      "pastePlaceholder": "Paste exported preset JSON, then click \"Apply import\""
     },
     "title": "Invoice Marketplace",
     "subtitle": "Discovering deals...",
@@ -949,7 +951,26 @@
     "empty": { "portfolio": "No portfolio data available", "yield": "No yield data available", "risk": "No risk data available", "monthly": "No monthly return data available", "allocation": "No allocation data available", "benchmark": "No benchmark data available" },
     "columns": { "month": "Month", "value": "Value", "yield": "Yield", "riskTier": "Risk tier", "allocation": "Allocation", "return": "Return" },
     "exporting": "Exporting…",
-    "exportError": "Could not export {chart}. Please try again."
+    "exportError": "Could not export {chart}. Please try again.",
+    "portfolioGrowth": "Portfolio Growth (USDC)",
+    "monthlyYield": "Monthly Yield Earned (USDC)",
+    "riskDistribution": "Risk Distribution",
+    "monthlyReturn": "Monthly Return Rate (%)",
+    "noPositions": "No positions to allocate yet",
+    "portfolioLabel": "Portfolio",
+    "yieldLabel": "Yield",
+    "allocationLabel": "Allocation",
+    "returnLabel": "Return",
+    "noAprDistribution": "No APR distribution data available",
+    "aprHistogramAriaLabel": "APR Distribution Histogram",
+    "aprYieldRanges": "APR Yield Ranges",
+    "invoiceCount": "{count, plural, one {# invoice} other {# invoices}}",
+    "invoicesLabel": "Invoices",
+    "noRiskTierData": "No Risk Tier data available",
+    "riskTierDistributionAriaLabel": "Risk Tier Distribution",
+    "riskTierAllocation": "Risk Tier Allocation",
+    "clickToFilter": "Click to filter",
+    "filterByRiskTier": "Filter by Risk Tier {tier}"
   },
     "exportPortfolio": "Export Portfolio CSV",
     "exportYield": "Export Yield CSV",
@@ -1159,7 +1180,12 @@
     "retryExhaustedDesc": "This transaction could not be submitted after 5 attempts. Copy the signed XDR to resubmit manually, or discard it.",
     "copyXdrAriaLabel": "Copy signed XDR to clipboard",
     "xdrCopied": "Signed XDR copied to clipboard",
-    "xdrCopyFailed": "Failed to copy XDR"
+    "xdrCopyFailed": "Failed to copy XDR",
+    "statusExpired": "Expired",
+    "expiredResign": "Expired — re-sign this transaction before submitting.",
+    "expiredToast": "This signed transaction expired. Please re-sign it.",
+    "invalidXdr": "Invalid signed XDR — discard and re-sign.",
+    "invalidToast": "This queued transaction is invalid. Please discard and re-sign it."
   },
   "notFound": {
     "title": "Page not found",
@@ -1560,7 +1586,9 @@
     "invoiceRepaid": "Invoice Repaid",
     "invoiceRepaidDesc": "Invoice #{tokenId} has been fully repaid",
     "invoiceCancelled": "Invoice Cancelled",
-    "invoiceCancelledDesc": "Invoice #{tokenId} has been cancelled"
+    "invoiceCancelledDesc": "Invoice #{tokenId} has been cancelled",
+    "yieldDistributed": "Yield Distributed",
+    "yieldDistributedDesc": "{amount} yield distributed · Invoice #{tokenId}"
   },
   "fileInput": {
     "validating": "Validating PDF…",
