@@ -199,7 +199,9 @@
     "presetImport": {
       "tooLarge": "La importación supera los {max} KiB. Elige un archivo más pequeño o pega menos texto.",
       "empty": "No hay nada que importar. Elige un archivo o pega el JSON de los preajustes exportados.",
-      "unreadable": "No se pudo leer el archivo. Vuelve a seleccionarlo."
+      "unreadable": "No se pudo leer el archivo. Vuelve a seleccionarlo.",
+      "pasteLabel": "Pegar JSON de preajustes",
+      "pastePlaceholder": "Pega el JSON de preajustes exportado y haz clic en \"Aplicar importación\""
     },
     "title": "Mercado de Facturas",
     "subtitle": "Descubriendo oportunidades...",
@@ -705,7 +707,20 @@
   },
   "investorDashboard": {
     "positionReport": {
-      "printFailed": "No se pudo abrir el cuadro de impresión. Prueba con otro navegador."
+      "printFailed": "No se pudo abrir el cuadro de impresión. Prueba con otro navegador.",
+      "exportPdf": "Exportar como PDF",
+      "exportPdfLabel": "Exportar detalles de posición como PDF",
+      "loadingLabel": "Cargando detalles de posición",
+      "investedAmount": "Monto invertido",
+      "expectedReturn": "Retorno esperado",
+      "roi": "ROI",
+      "status": "Estado",
+      "investmentDate": "Fecha de inversión",
+      "maturityDate": "Fecha de vencimiento",
+      "debtor": "Deudor",
+      "amount": "Monto",
+      "apr": "TAE",
+      "yieldEarned": "Rendimiento obtenido"
     },
     "title": "Panel de Inversor",
     "subtitle": "Sigue tu portafolio de financiamiento de facturas",
@@ -936,7 +951,26 @@
     "empty": { "portfolio": "No hay datos de cartera", "yield": "No hay datos de rendimiento", "risk": "No hay datos de riesgo", "monthly": "No hay datos de rendimiento mensual", "allocation": "No hay datos de asignación", "benchmark": "No hay datos de referencia" },
     "columns": { "month": "Mes", "value": "Valor", "yield": "Rendimiento", "riskTier": "Nivel de riesgo", "allocation": "Asignación", "return": "Retorno" },
     "exporting": "Exportando…",
-    "exportError": "No se pudo exportar {chart}. Inténtalo de nuevo."
+    "exportError": "No se pudo exportar {chart}. Inténtalo de nuevo.",
+    "portfolioGrowth": "Crecimiento de la cartera (USDC)",
+    "monthlyYield": "Rendimiento mensual obtenido (USDC)",
+    "riskDistribution": "Distribución del riesgo",
+    "monthlyReturn": "Tasa de retorno mensual (%)",
+    "noPositions": "Aún no hay posiciones para asignar",
+    "portfolioLabel": "Cartera",
+    "yieldLabel": "Rendimiento",
+    "allocationLabel": "Asignación",
+    "returnLabel": "Retorno",
+    "noAprDistribution": "No hay datos de distribución de APR disponibles",
+    "aprHistogramAriaLabel": "Histograma de distribución de APR",
+    "aprYieldRanges": "Rangos de rendimiento APR",
+    "invoiceCount": "{count, plural, one {# factura} other {# facturas}}",
+    "invoicesLabel": "Facturas",
+    "noRiskTierData": "No hay datos de nivel de riesgo disponibles",
+    "riskTierDistributionAriaLabel": "Distribución por nivel de riesgo",
+    "riskTierAllocation": "Asignación por nivel de riesgo",
+    "clickToFilter": "Haz clic para filtrar",
+    "filterByRiskTier": "Filtrar por nivel de riesgo {tier}"
   },
     "exportPortfolio": "Exportar CSV de Portafolio",
     "exportYield": "Exportar CSV de Rendimiento",
@@ -1146,7 +1180,12 @@
     "retryExhaustedDesc": "Esta transacción no pudo enviarse tras 5 intentos. Copia el XDR firmado para reenviarlo manualmente, o descártalo.",
     "copyXdrAriaLabel": "Copiar XDR firmado al portapapeles",
     "xdrCopied": "XDR firmado copiado al portapapeles",
-    "xdrCopyFailed": "No se pudo copiar el XDR"
+    "xdrCopyFailed": "No se pudo copiar el XDR",
+    "statusExpired": "Expirada",
+    "expiredResign": "Expirada: vuelve a firmar esta transacción antes de enviarla.",
+    "expiredToast": "Esta transacción firmada expiró. Por favor, vuelve a firmarla.",
+    "invalidXdr": "XDR firmado no válido: descártalo y vuelve a firmarlo.",
+    "invalidToast": "Esta transacción en cola no es válida. Por favor, descártala y vuelve a firmarla."
   },
   "notFound": {
     "title": "Página no encontrada",
@@ -1565,7 +1604,9 @@
     "invoiceRepaid": "Factura Pagada",
     "invoiceRepaidDesc": "La factura #{tokenId} ha sido completamente pagada",
     "invoiceCancelled": "Factura Cancelada",
-    "invoiceCancelledDesc": "La factura #{tokenId} ha sido cancelada"
+    "invoiceCancelledDesc": "La factura #{tokenId} ha sido cancelada",
+    "yieldDistributed": "Rendimiento Distribuido",
+    "yieldDistributedDesc": "{amount} de rendimiento distribuido · Factura #{tokenId}"
   },
   "fileInput": {
     "validating": "Validando PDF…",

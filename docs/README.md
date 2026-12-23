@@ -48,6 +48,18 @@ when the component that needs them renders.
 - Loading and empty states are required: lazy chunks can fail or arrive late,
   so render a skeleton while loading and a localized fallback on error.
 
+## Accessibility: preset import panel (issue #1396)
+
+`components/marketplace/PresetImportExport.tsx` ships the following accessibility
+contract:
+
+- **Toggle button** — carries `aria-expanded` (false/true) and `aria-controls="preset-import-panel"` so screen readers announce the panel open/closed state.
+- **Paste textarea** — a `<label>` with `htmlFor` and the `sr-only` class provides an accessible name independent of the placeholder. The label text is `marketplace.presetImport.pasteLabel` in all four locales (en/es/pt-BR/ar).
+- **Focus management** — focus moves to the textarea when the panel opens; Escape closes the panel and returns focus to the toggle button.
+- **Status messages** — successes use `role="status"` (polite); errors use `role="alert"` (assertive).
+
+The panel is conditionally rendered (removed from the DOM when closed), so `aria-controls` references a live element only while the panel is open — matching the pattern used in `Navbar.tsx`.
+
 ## Reduced-motion behavior
 
 The data table sticky header respects `prefers-reduced-motion` through
@@ -58,6 +70,17 @@ applies. No new copy is introduced by this behavior. See
 [Feature Flags](./feature-flags.md) for any related flags.
 
 ## Behavior notes
+
+### Analytics controls contract
+
+`components/analytics/AnalyticsControls.tsx` owns the analytics page's
+range/export/reset controls. Its behavioral contract is pinned by
+`__tests__/analytics-controls.test.tsx`: every control routes clicks to its own
+callback, omitted handlers omit the control, `isLoading` disables every control
+and suppresses callbacks, `isGeneratingDigest` swaps the digest button to its
+generating state, and all accessible names come from the `analytics.a11y`
+translation catalogue rather than inline literals. Regressions in that wiring
+fail the suite instead of silently breaking the analytics page.
 
 ### Maturity reminder quiet hours
 
@@ -97,6 +120,23 @@ Any flag introduced alongside the behavior notes above must be documented in
 Both flags are read at build time via `NEXT_PUBLIC_*` and default to the safe
 value when missing, so a misconfigured environment degrades to existing
 behavior rather than breaking reminders or invoice actions.
+
+### PositionDetailDrawer — semantic description-list metrics (#1397)
+
+`components/invoice/PositionDetailDrawer.tsx` renders its key-metric pairs
+(Invested Amount, Expected Return, ROI, Status, Investment Date, Maturity
+Date, Debtor, Amount, APR, Yield Earned) using `<dl>`/`<dt>`/`<dd>` elements
+instead of bare `<p>`/`<span>` pairs. Screen readers now announce each metric
+as a named term–definition pair rather than disconnected text.
+
+- No visual change: Tailwind classes are unchanged.
+- The export button text and all metric labels are sourced from
+  `investorDashboard.positionReport` in `messages/*.json`; the loading
+  skeleton now carries `role="status"` and `aria-busy="true"` so AT announces
+  the loading state.
+- No new environment variables or feature flags are introduced.
+- Axe coverage and semantic-markup assertions are in
+  `components/invoice/__tests__/PositionDetailDrawer.test.tsx`.
 
 ## Repository docs (root)
 
